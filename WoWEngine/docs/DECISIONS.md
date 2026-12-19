@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 647
+
+- **The owner: "not bad at all, I found a building on the railway so that is something to watch for but yes continue!"** (phase 2's railways). Settled:
+  - the building was an original or remixed map's own, left standing where the earth's railway (round 611's) was
+    laid over it; the procedural maps already kept their own off the track. Every battle map now clears buildings
+    within three cells of the bed and trees within a cell and a half as it loads, whatever made it; the map's own
+    buildings are scenery, so it changes no save or record;
+  - the earth lays the railways itself (`mapgen=8`): the same pairs `rails=` picked (`railways::Linked`), each from
+    one sector's chief place (its town, else its biggest) to the other's, A* over the earth's pixels: a pixel already
+    railway cheap, then the height's change (ten times), roads cheaper, a river dear (a bridge), never the sea;
+    smoothed so it bends rather than steps;
+  - the battle map takes the line through its frame as it is (world units, clipped 8 units in from the edges, a point
+    every 30 or less) in place of its own plan, so neighbours meet at the border; its own rules (bridges, embankments,
+    nothing on the track) as round 642's;
+  - the war map draws them on the same earths as the towns and cover, now whatever the Rivers setting (that had hidden
+    the towns and cover with rivers off); no new setting.
+
 ## Round 646
 
 - **The owner: "Continue phase 2"** (phase 2's land cover). Settled:

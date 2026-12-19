@@ -70,6 +70,10 @@ namespace wow::warmap
         // (round 646) the earth's land cover (CoverOf) tinting the land: fields lighter, woods and heath darker, rock
         // paler
         bool cover = false;
+        // (round 647) the earth's railways (RailwaysOf with this seed and percent; 0 none) drawn: a line of its darkest
+        // colour, every fourth pixel left out (the sleepers' look at this scale)
+        int railPercent = 0;
+        uint64_t railSeed = 0;
         // (round 527, 3.3b) colours painted by hand: each disc moves its pixels' colour towards its own, fading to
         // nothing at its edge (land and sea alike), before the nearest of the side's colours is taken
         struct Tint { int x = 0, y = 0, r = 0; uint32_t rgb = 0; };
@@ -135,6 +139,18 @@ namespace wow::warmap
     std::vector<uint8_t> LandCover(const Geography& g);
     // the same, worked out once for an earth and kept
     std::vector<uint8_t> CoverOf(const Geography& g);
+
+    // (round 647, docs/PROCEDURAL-MAPS.md phase 2) an earth's railways on its own towns: for each two sectors sharing a
+    // border that the seed links (railways::Linked, the line's rails= percent), a line from the one's chief place (its
+    // town, else its largest) to the other's, the cheapest way over the war map's pixels with the slope far dearer than
+    // for a road (a railway climbs gently), a road's course cheaper (it follows the roads' places where it can), a
+    // railway laid before cheapest (so lines share their track into a town), a river crossing a bridge's cost, never the
+    // sea; each smoothed (two running means of seven) into points in the earth's pixels (a pixel's middle at x + 0.5).
+    // The battle maps (mapgen=8, landmatch=1) lay them along the same course; the war map draws them.
+    struct EarthRailway { std::vector<std::array<double, 2>> points; int a = 0, b = 0; };
+    std::vector<EarthRailway> EarthRailways(const Geography& g, uint64_t seed, int percent);
+    // the same, worked out once for an earth (its line, size, seed and percent) and kept
+    std::vector<EarthRailway> RailwaysOf(const Geography& g, uint64_t seed, int percent);
 
     // (round 527) the seed line's tint= ("x:y:r:RRGGBB,...") and back; bad pieces are skipped
     std::vector<ReliefLook::Tint> ParseTints(const std::string& text);

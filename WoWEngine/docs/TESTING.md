@@ -83,6 +83,12 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 647) A Multiverse earth with Battle maps: procedural, Match the war map on, Layered war map 2 and
+  Railways 50% (mapgen=8): the war map shows dashed dark lines from town to town between neighbours; attack a sector
+  a line crosses: its battle map has the railway where the war map shows it, leaving by the same edges, with no
+  building or tree on the track. A Multiverse earth with Battle maps 1-4 and Railways on: no building on the track
+  (the log's "Railways: N buildings and tree circles taken off the made railways").
+  `WOWENGINE_RAILS=50 wowdump --mapgen-earth`: each sNN-rails.txt (cells) over sNN-cover.ppm.
 - [ ] (round 646) A Multiverse earth with Battle maps: procedural, Match the war map on and Layered war map 2
   (mapgen=7): the war map's land has lighter patches (fields) round the towns, darker ones (woods, heath) and pale
   ones (rock) on the hills; attack a sector: its battle map has fields, crags and woods where the war map shows them.
@@ -126,7 +132,7 @@ fixed. "Mouse only" marks what has no key yet.
   as it was. The game in a read-only folder: the war map says the game couldn't be saved, with the folder.
 - [ ] (round 636) The v0.3.5 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "# WoW Engine v0.3.5" and
   "What's new since v0.3.4"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and
-  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 646)" (or later).
+  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 647)" (or later).
 - [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
   research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
   skirmish against the build before).

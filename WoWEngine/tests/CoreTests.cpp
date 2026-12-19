@@ -4,6 +4,8 @@
 #include "core/DetMath.h"
 #include "core/LandMaker.h"
 #include "core/ProcMap.h"
+#include "core/Railways.h"
+#include "core/Scenery.h"
 #include "core/ObjOjd.h"
 #include "core/Ico.h"
 #include "core/Package.h"
@@ -1713,10 +1715,10 @@ TEST("procmap: every generator's maps the same bits everywhere; the measures (ro
         CHECK(v[wow::procmap::MTrees] > 0.0);
         CHECK(v[wow::procmap::MWater] > 0.0);
     }
-    // (5-7, rounds 644-646: the same as 4 with no earth under it, their rivers, towns and roads and land cover being the
-    // earth's)
+    // (5-8, rounds 644-647: the same as 4 with no earth under it, their rivers, towns and roads, land cover and railways
+    // being the earth's)
     const std::vector<uint64_t> pinned = { 0x68d20588c64cdcc3ull, 0x0432c64364e181a4ull, 0xcc8c0f1283566fc9ull, 0x179591a520dbf53bull,
-                                           0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull };
+                                           0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull };
     CHECK_EQ(got.size(), pinned.size());
     for (size_t i = 0; i < got.size() && i < pinned.size(); i++) CHECK_EQ(got[i], pinned[i]);
     // a measure by hand: a 3 x 3 land, a cell of water, a tree and a building on the dry
@@ -1876,6 +1878,75 @@ TEST("procmap: the earth's land cover carried onto the battle map (round 646)")
     wow::procmap::Request six = request(6), bare = request(6);
     bare.frame.cover.clear();
     CHECK(wow::procmap::Make(six).atm == wow::procmap::Make(bare).atm);
+}
+
+// (round 647, phase 2) the earth's railways on the battle map: the frame keeps the pieces over it, in its own pixels;
+// FrameRailsWorld turns them to world units inside the map, a point about every 30; and a railway laid over a map clears
+// the buildings and tree circles from its bed and leaves the rest (the owner: "I found a building on the railway")
+TEST("procmap: the earth's railways cut out for a battle map, and cleared of buildings (round 647)")
+{
+    const int w = 40, h = 40;
+    std::vector<uint8_t> labels(size_t(w) * size_t(h), 2), relief(labels.size(), 90);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) labels[size_t(y) * size_t(w) + size_t(x)] = x >= 29 ? 0 : (y >= 10 && y < 30) ? 3 : 2;
+    wow::procmap::Frame f = wow::procmap::FrameOf(labels, relief, w, h, 3, 1.2, 1.0);
+    CHECK(!f.Empty());
+    // a line straight across the earth along row 20 (through the sector), one far away (row 2), one along row 20 that
+    // lies wholly east of the frame (over the sea)
+    std::vector<std::array<double, 2>> across, away, shy;
+    for (int x = 0; x <= 39; x++) across.push_back({ x + 0.5, 20.5 });
+    for (int x = 0; x <= 39; x++) away.push_back({ x + 0.5, 2.5 });
+    for (int x = 33; x <= 39; x++) shy.push_back({ x + 0.5, 20.5 });
+    wow::procmap::AddRails(f, { across, away, shy });
+    CHECK_EQ(f.rails.size(), size_t(1));
+    if (f.rails.size() == 1)
+        for (const auto& [x, y] : f.rails[0])
+        {
+            CHECK(x >= -2 && y >= -2 && x <= f.width + 2 && y <= f.height + 2);
+            CHECK(std::abs(y - (20.5 - f.y0)) < 1e-9);
+        }
+    const int32_t cell = 1310982;
+    const double cw = cell / 65536.0, size = 96 * cw;
+    const auto world = wow::procmap::FrameRailsWorld(f, 97, 97, cell);
+    CHECK_EQ(world.size(), size_t(1));
+    if (world.size() == 1)
+    {
+        const auto& run = world[0];
+        CHECK(run.size() >= 10);
+        for (const auto& [x, y] : run) CHECK(x >= 8 - 1e-6 && y >= 8 - 1e-6 && x <= size - 8 + 1e-6 && y <= size - 8 + 1e-6);
+        // from where it starts (the earth's pixel 0.5, by the map's west edge) to the map's east edge (it goes on past
+        // the frame), its points 30 apart or a little less
+        const double sx = 96 * cw / f.width;
+        CHECK(std::abs(run.front().first - (0.5 - f.x0) * sx) < 1e-6 && run.back().first > size - 9);
+        for (size_t k = 1; k < run.size(); k++)
+        {
+            const double d = std::hypot(run[k].first - run[k - 1].first, run[k].second - run[k - 1].second);
+            CHECK(d > 15 && d <= 30.0001);
+        }
+    }
+    // no rails, none; an empty frame, none
+    wow::procmap::Frame bare = f;
+    bare.rails.clear();
+    CHECK(wow::procmap::FrameRailsWorld(bare, 97, 97, cell).empty());
+    // ClearOfLines: a railway along y = 400; a building on it and a tree circle by it go, a building 200 away, a tree
+    // circle 100 away and a bush on the line stay
+    wow::railways::Line line;
+    for (int x = 0; x <= 20; x++) line.points.push_back({ x * 50.0, 400.0 });
+    std::vector<wow::SceneryObject> list(5);
+    list[0].type = 240; list[0].x = 300; list[0].y = 410;
+    list[1].type = 0xD0; list[1].x = 500; list[1].y = 440;
+    list[2].type = 240; list[2].x = 300; list[2].y = 600;
+    list[3].type = 0xD0; list[3].x = 500; list[3].y = 500;
+    list[4].type = 0x70; list[4].x = 600; list[4].y = 400;
+    CHECK_EQ(wow::railways::ClearOfLines(list, { line }, 60.0, cw), size_t(2));
+    CHECK_EQ(list.size(), size_t(3));
+    if (list.size() == 3)
+    {
+        CHECK_EQ(list[0].y, 600);
+        CHECK_EQ(list[1].y, 500);
+        CHECK_EQ(int(list[2].type), 0x70);
+    }
+    CHECK_EQ(wow::railways::ClearOfLines(list, {}, 60.0, cw), size_t(0));
 }
 
 // (round 645, phase 2) the earth's towns and roads on the battle map: the frame keeps the places and the roads on it,

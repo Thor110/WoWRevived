@@ -3897,6 +3897,10 @@ namespace wow
             }
             return out;
         };
+        // (round 647, mapgen=8, docs/PROCEDURAL-MAPS.md phase 2) a procedural map matching its war map lays the earth's
+        // own railways (warmap::EarthRailways) where its frame has them, in place of the exits' plan
+        bool earthRailMode = false;
+        std::vector<railways::Line> earthRailLines;
         std::string madeLand;
         const std::optional<skirmish::Settings>& landSk = BattleSkirmish();     // (round 555: a network skirmish's too)
         const bool skirmishLand = !playingEarth && landSk && landSk->kind == skirmish::Kind::Battle && landSk->lands;
@@ -3978,6 +3982,20 @@ namespace wow
                         // (round 646, mapgen=7) and its land cover
                         if ((playingEarth->mapGen ? playingEarth->mapGen : procmap::Version) >= 7)
                             procmap::AddCover(frame, warmap::CoverOf(geo), geo.width, geo.height);
+                        // (round 647, mapgen=8) and its railways, in this map's world units
+                        if ((playingEarth->mapGen ? playingEarth->mapGen : procmap::Version) >= 8)
+                        {
+                            earthRailMode = true;
+                            std::vector<std::vector<std::array<double, 2>>> lines;
+                            for (const warmap::EarthRailway& r : warmap::RailwaysOf(geo, playingEarth->seed, playingEarth->rails)) lines.push_back(r.points);
+                            procmap::AddRails(frame, lines);
+                            for (const auto& run : procmap::FrameRailsWorld(frame, bw, bh, s32(36)))
+                            {
+                                railways::Line l;
+                                for (const auto& [x, y] : run) l.points.push_back({ x, y });
+                                earthRailLines.push_back(std::move(l));
+                            }
+                        }
                         std::vector<int> around;
                         for (const int* nb = warmap::Neighbours(b.sector); *nb >= 0; nb++) around.push_back(*nb);
                         ways = procmap::WaysIn(geo.labels, geo.width, geo.height, frame, b.sector, around, bw, bh, s32(36));
@@ -4025,7 +4043,14 @@ namespace wow
                         if (const int gen = skirmishLand ? landSk->mapGen : playingEarth->mapGen) q.version = gen;   // (round 641: a line's own generator)
                         // (round 642, mapgen=3) the railways the battle map will lay on it (BattleMap::LayMadeRails' own
                         // plan), so its buildings and woods keep off them and the water under them is bridged
-                        if (!skirmishLand)
+                        if (earthRailMode)
+                            for (const railways::Line& line : earthRailLines)
+                            {
+                                std::vector<std::pair<double, double>> pts;
+                                for (const auto& pt : line.points) pts.push_back({ pt[0], pt[1] });
+                                q.rails.push_back(std::move(pts));
+                            }
+                        else if (!skirmishLand)
                         {
                             const Landscape here = Landscape::Create(src);
                             const double rw = here.WorldWidth(), rh = double((int64_t(here.Height()) * here.Cell()) >> 16);
@@ -4202,7 +4227,15 @@ namespace wow
         // they actually flow from battlemap to battlemap as if they were connected") a made earth's rails=: each land
         // link of this sector's the seed gives a railway leaves its map at the point the units from that neighbour come
         // in by, and the neighbour's map has its end facing this one the same way
-        if (playingEarth && playingEarth->rails > 0 && warmap::Geo().generated)
+        if (earthRailMode)
+        {
+            // (round 647, mapgen=8) the earth's own, as the procedural map was made knowing them
+            s.madeRailLines = earthRailLines;
+            s.railSeed = package::SectorSeed(playingEarth->seed, b.sector);
+            if (auto m8 = sectorMaps.find(8); m8 != sectorMaps.end()) s.railSourceMap = m8->second;
+            if (!earthRailLines.empty()) SDL_Log("Multiverse: sector %d's %zu railways from the earth's", b.sector, earthRailLines.size());
+        }
+        else if (playingEarth && playingEarth->rails > 0 && warmap::Geo().generated)
         {
             for (auto [x, y] : railPlaces())
             {

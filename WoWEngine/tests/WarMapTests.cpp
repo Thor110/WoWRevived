@@ -1,3 +1,4 @@
+#include "core/Railways.h"
 #include <cstdio>
 #include <cstdlib>
 // The war map's rules and tables (warmap/WarMapData.h, core/AStar.h), read from the original executable: checks
@@ -2024,6 +2025,57 @@ TEST("warmap: an earth's land cover (round 646)")
         CHECK(rockH / rockN > landH / landN);
     }
     CHECK(wow::warmap::CoverOf(*g) == a);
+}
+
+// (round 647, docs/PROCEDURAL-MAPS.md phase 2) an earth's railways: the same every time, only between neighbouring
+// sectors the seed links, every point on land, each from one sector's chief place to the other's, none at rails=0 and
+// all the neighbours at rails=100
+TEST("warmap: an earth's railways (round 647)")
+{
+    const auto g = wow::warmap::GenerateEarth(0x4F2A91C300002ull, 7);
+    const uint64_t seed = 0x4F2A91C3ull;
+    const auto a = wow::warmap::EarthRailways(*g, seed, 50), b = wow::warmap::EarthRailways(*g, seed, 50);
+    CHECK_EQ(a.size(), b.size());
+    for (size_t i = 0; i < a.size() && i < b.size(); i++) CHECK(a[i].points == b[i].points);
+    CHECK(wow::warmap::EarthRailways(*g, seed, 0).empty());
+    const wow::warmap::EarthTowns towns = wow::warmap::TownsOf(*g);
+    auto chief = [&](int sector) {
+        const wow::warmap::EarthPlace* best = nullptr;
+        for (const auto& p : towns.places)
+            if (p.sector == sector && (!best || p.kind > best->kind)) best = &p;
+        return best;
+    };
+    auto check = [&](const std::vector<wow::warmap::EarthRailway>& rails, int percent) {
+        for (const auto& r : rails)
+        {
+            CHECK(r.a >= 1 && r.b > r.a && r.b <= g->count);
+            CHECK(g->adjacent[size_t(r.a)][size_t(r.b)]);
+            CHECK(wow::railways::Linked(seed, r.a, r.b, percent));
+            CHECK(r.points.size() >= 2);
+            for (const auto& p : r.points)
+            {
+                const int x = std::clamp(int(p[0]), 0, g->width - 1), y = std::clamp(int(p[1]), 0, g->height - 1);
+                CHECK(g->labels[size_t(y) * size_t(g->width) + size_t(x)] != 0);
+            }
+            const auto* pa = chief(r.a);
+            const auto* pb = chief(r.b);
+            CHECK(pa && pb);
+            if (pa && pb && r.points.size() >= 2)
+            {
+                CHECK(std::hypot(r.points.front()[0] - (pa->x + 0.5), r.points.front()[1] - (pa->y + 0.5)) < 1.5);
+                CHECK(std::hypot(r.points.back()[0] - (pb->x + 0.5), r.points.back()[1] - (pb->y + 0.5)) < 1.5);
+            }
+        }
+    };
+    check(a, 50);
+    const auto all = wow::warmap::EarthRailways(*g, seed, 100);
+    check(all, 100);
+    int neighbours = 0;
+    for (int s = 1; s <= g->count; s++)
+        for (int t = s + 1; t <= g->count; t++) neighbours += g->adjacent[size_t(s)][size_t(t)] && chief(s) && chief(t);
+    CHECK(int(all.size()) >= neighbours * 8 / 10);     // (a pair with only the sea between them has none)
+    CHECK(all.size() >= a.size());
+    CHECK_EQ(wow::warmap::RailwaysOf(*g, seed, 50).size(), a.size());
 }
 
 // (round 645, docs/PROCEDURAL-MAPS.md phase 2) an earth's towns and roads: the same every time, every place on dry

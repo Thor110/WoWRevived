@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 647): the war map's railways on the battle maps; none built on
+
+(Round 647, the owner: "not bad at all, I found a building on the railway so that is something to watch for but yes continue!") Phase 2's railways: `warmap::EarthRailways` lays each between two neighbouring sectors'
+chief towns over the earth, the war map draws them and the battle maps lay the same line (`mapgen=8`); and every
+battle map clears the buildings and trees from a railway's bed as it loads (`railways::ClearOfLines`), which a
+building left by an original or remixed map stood on. Phase 2 done; next 13, 14 and 16.
+
 ## Now (round 646): the war map's land cover on the battle maps
 
 (Round 646, the owner: "Continue phase 2".) Phase 2's land cover: `warmap::LandCover` gives each earth pixel grass, fields,

@@ -377,8 +377,15 @@ namespace wow
             (parsed->mapGen ? parsed->mapGen : procmap::Version) >= 5)
         {
             look.riverArea = -1;
-            look.towns = (parsed->mapGen ? parsed->mapGen : procmap::Version) >= 6;     // (round 645) and its towns and roads
-            look.cover = (parsed->mapGen ? parsed->mapGen : procmap::Version) >= 7;     // (round 646) and its land cover
+        }
+        // (round 645) its towns and roads, (round 646) its land cover and (round 647) its railways, whatever the rivers'
+        // setting (the battle maps lay them all the same)
+        if (parsed && parsed->lands == skirmish::ProceduralLands && parsed->landMatch)
+        {
+            const int version = parsed->mapGen ? parsed->mapGen : procmap::Version;
+            look.towns = version >= 6;
+            look.cover = version >= 7;
+            if (version >= 8) { look.railPercent = parsed->rails; look.railSeed = parsed->seed; }
         }
         // (round 526, 3.3a) the look's own settings, in hundredths, and the side's colours file
         look.light = std::clamp(ini.GetInt("Modern", "Relief light", 100), 0, 300) / 100.0;

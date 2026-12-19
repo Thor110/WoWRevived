@@ -28,10 +28,10 @@ namespace wow::procmap
 {
     // the version of the generator's rules (the seed line's mapgen=): a change that makes another map from the same
     // line raises it, and a line keeps the number it was played with (docs/PROCEDURAL-MAPS.md phase 15)
-    constexpr int Version = 7;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
+    constexpr int Version = 8;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
                                    // round 643: 4, the build sites clear of roads, the woods as dense as the originals';
                                    // round 644: 5, the earth's own rivers where the war map has them;
-                                   // round 645: 6, the earth's towns and roads; round 646: 7, the earth's land cover)
+                                   // round 645: 6, the earth's towns and roads; round 646: 7, the earth's land cover; round 647: 8, the earth's railways)
 
     // a ground class's look: up to 16 texels and each one's share in 65,536ths (the commonest first; the shares add
     // up to 65,536 when count isn't 0)
@@ -77,6 +77,9 @@ namespace wow::procmap
         // (round 646, phase 2) the earth's land cover under it (AddCover): each pixel's kind (warmap::CoverKind: 0 the
         // sea, 1 grass, 2 fields, 3 heath, 4 rock, 5 woods, 6 meadow); empty: none
         std::vector<uint8_t> cover;
+        // (round 647, phase 2) the earth's railways over it (AddRails): each line's runs of points in the frame's pixels
+        // (a pixel's middle at x + 0.5), as far as two pixels past its edge
+        std::vector<std::vector<std::pair<double, double>>> rails;
         bool Empty() const { return width < 2 || height < 2; }
         bool HasRivers() const;
     };
@@ -89,6 +92,14 @@ namespace wow::procmap
     void AddTowns(Frame& frame, const std::vector<std::array<int, 3>>& places, const std::vector<std::vector<int32_t>>& roads, int w, int h);
     // (round 646) the earth's land cover (w x h, warmap::LandCover's) cut out for a frame
     void AddCover(Frame& frame, std::span<const uint8_t> cover, int w, int h);
+    // (round 647) the earth's railways (each a line of points in the earth's pixels, warmap::EarthRailways') cut out for
+    // a frame
+    void AddRails(Frame& frame, const std::vector<std::vector<std::array<double, 2>>>& lines);
+    // the frame's railways on a battle map of width x height vertices (cell: 16.16 world units a cell), world units:
+    // each run cut at the map's edges (8 world units in) and its points every 30 world units, as railways::Plan's are.
+    // A battle map matching the war map (mapgen=8) lays these (BattleMap::Setup::madeRailLines) and is made knowing
+    // them (Request::rails)
+    std::vector<std::vector<std::pair<double, double>>> FrameRailsWorld(const Frame& frame, int width, int height, int32_t cell);
     // the frame of `sector` on an earth of w x h pixels (labels: each pixel's sector, 0 the sea; relief as Geography's),
     // for a battle map `aspect` times as wide as it's high; the pixels off the canvas are sea
     Frame FrameOf(std::span<const uint8_t> labels, std::span<const uint8_t> relief, int w, int h, int sector, double aspect, double margin = 1.15);

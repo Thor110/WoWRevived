@@ -14,6 +14,7 @@
 // and are added to these as they are.
 #pragma once
 #include "core/Landscape.h"
+#include "core/Scenery.h"
 
 #include <array>
 #include <cstdint>
@@ -69,6 +70,12 @@ namespace wow::railways
     // neighbours they run to): each place's edge (EdgeExit), two on one edge within 8% of it one, then Plan. The
     // battle map lays these (BattleMap::LayMadeRails) and a procedural map is made knowing them (procmap::Request::rails)
     std::vector<Line> PlanFromPlaces(uint64_t seed, const std::vector<std::array<int, 2>>& places, double w, double h);
+    // (round 647, the owner: "I found a building on the railway") a made earth's railways are laid over any map, an
+    // original or a remixed one with its own buildings and woods: the scenery standing on a line is taken out of the
+    // list, each building (types 230-279) within `bed` world units of a line's middle plus its own half width (three
+    // cells), each tree circle (0xCF-0xD4) within `bed` plus a cell and a half; the rest kept in order. Returns how
+    // many went
+    size_t ClearOfLines(std::vector<SceneryObject>& list, const std::vector<Line>& lines, double bed, double cell);
     // a straight stretch of `half` x 2 world units of any of the lines (nearest a line's middle), for a brush to lay
     // the track from: its two ends, false if none
     bool StraightStretch(const std::vector<Line>& lines, double half, std::array<double, 2>& a, std::array<double, 2>& b);

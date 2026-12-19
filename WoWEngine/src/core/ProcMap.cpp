@@ -326,6 +326,93 @@ namespace wow::procmap
             }
     }
 
+    void AddRails(Frame& f, const std::vector<std::vector<std::array<double, 2>>>& lines)
+    {
+        f.rails.clear();
+        if (f.Empty()) return;
+        auto inside = [&](double ex, double ey) { return ex >= f.x0 - 2 && ey >= f.y0 - 2 && ex <= f.x0 + f.width + 2 && ey <= f.y0 + f.height + 2; };
+        for (const auto& line : lines)
+        {
+            std::vector<std::pair<double, double>> run;
+            for (const auto& p : line)
+            {
+                if (inside(p[0], p[1])) run.push_back({ p[0] - f.x0, p[1] - f.y0 });
+                else if (!run.empty()) { if (run.size() >= 2) f.rails.push_back(std::move(run)); run.clear(); }
+            }
+            if (run.size() >= 2) f.rails.push_back(std::move(run));
+        }
+    }
+
+    std::vector<std::vector<std::pair<double, double>>> FrameRailsWorld(const Frame& f, int width, int height, int32_t cell)
+    {
+        std::vector<std::vector<std::pair<double, double>>> out;
+        if (f.Empty() || width < 2 || height < 2) return out;
+        const double cw = (cell ? cell : 1310982) / 65536.0;
+        const double sx = (width - 1) * cw / f.width, sy = (height - 1) * cw / f.height;
+        const double lo = 8.0, hiX = (width - 1) * cw - 8.0, hiY = (height - 1) * cw - 8.0;
+        auto in = [&](double x, double y) { return x >= lo && y >= lo && x <= hiX && y <= hiY; };
+        for (const auto& run : f.rails)
+        {
+            // the run in world units, cut at the map's edges: each segment clipped (Liang-Barsky), a new piece where it
+            // comes back in
+            std::vector<std::vector<std::pair<double, double>>> pieces;
+            std::vector<std::pair<double, double>> cur;
+            for (size_t k = 1; k < run.size(); k++)
+            {
+                const double ax = run[k - 1].first * sx, ay = run[k - 1].second * sy, bx = run[k].first * sx, by = run[k].second * sy;
+                double t0 = 0, t1 = 1;
+                const double dx = bx - ax, dy = by - ay;
+                const double pp[4] = { -dx, dx, -dy, dy }, qq[4] = { ax - lo, hiX - ax, ay - lo, hiY - ay };
+                bool keep = true;
+                for (int e = 0; e < 4 && keep; e++)
+                {
+                    if (pp[e] == 0) { if (qq[e] < 0) keep = false; continue; }
+                    const double r = qq[e] / pp[e];
+                    if (pp[e] < 0) t0 = std::max(t0, r); else t1 = std::min(t1, r);
+                    if (t0 > t1) keep = false;
+                }
+                if (!keep) { if (cur.size() >= 2) pieces.push_back(cur); cur.clear(); continue; }
+                const std::pair<double, double> p0{ ax + dx * t0, ay + dy * t0 }, p1{ ax + dx * t1, ay + dy * t1 };
+                if (cur.empty() || std::hypot(cur.back().first - p0.first, cur.back().second - p0.second) > 1e-6)
+                {
+                    if (cur.size() >= 2) pieces.push_back(cur);
+                    cur.clear();
+                    cur.push_back(p0);
+                }
+                cur.push_back(p1);
+                if (t1 < 1) { if (cur.size() >= 2) pieces.push_back(cur); cur.clear(); }
+            }
+            if (cur.size() >= 2) pieces.push_back(cur);
+            // each piece's points every 30 world units along it (its ends kept)
+            for (const auto& piece : pieces)
+            {
+                double len = 0;
+                for (size_t k = 1; k < piece.size(); k++) len += std::hypot(piece[k].first - piece[k - 1].first, piece[k].second - piece[k - 1].second);
+                if (len < 60) continue;
+                const int parts = std::max(1, int(std::ceil(len / 30.0)));
+                std::vector<std::pair<double, double>> even;
+                size_t seg = 1;
+                double segStart = 0;
+                for (int i = 0; i <= parts; i++)
+                {
+                    const double want = len * i / parts;
+                    while (seg + 1 < piece.size())
+                    {
+                        const double sl = std::hypot(piece[seg].first - piece[seg - 1].first, piece[seg].second - piece[seg - 1].second);
+                        if (segStart + sl >= want) break;
+                        segStart += sl;
+                        seg++;
+                    }
+                    const double sl = std::hypot(piece[seg].first - piece[seg - 1].first, piece[seg].second - piece[seg - 1].second);
+                    const double t = sl > 0 ? std::clamp((want - segStart) / sl, 0.0, 1.0) : 0.0;
+                    even.push_back({ piece[seg - 1].first + (piece[seg].first - piece[seg - 1].first) * t, piece[seg - 1].second + (piece[seg].second - piece[seg - 1].second) * t });
+                }
+                if (in(even.front().first, even.front().second) || in(even.back().first, even.back().second)) out.push_back(std::move(even));
+            }
+        }
+        return out;
+    }
+
     std::array<double, 16> ClassShares(const landmaker::Land& land)
     {
         std::array<double, 16> s{};

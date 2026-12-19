@@ -9,6 +9,7 @@
 #include <string>
 
 #include "warmap/WarMapData.h"
+#include "core/Railways.h"
 
 namespace wow::warmap
 {
@@ -676,6 +677,113 @@ namespace wow::warmap
         return out;
     }
 
+    std::vector<EarthRailway> EarthRailways(const Geography& g, uint64_t seed, int percent)
+    {
+        std::vector<EarthRailway> out;
+        const int W = g.width, H = g.height;
+        const size_t n = size_t(W) * size_t(H);
+        if (percent <= 0 || W < 8 || H < 8 || g.labels.size() < n || g.relief.size() < n) return out;
+        const EarthTowns towns = TownsOf(g);
+        if (towns.places.empty()) return out;
+        const std::vector<float> broad = BroadRelief(g);
+        const RiverLayer rivers = RiverFlow(g, BattleRiverArea(g), &broad);
+        auto at = [&](int x, int y) { return size_t(y) * size_t(W) + size_t(x); };
+        std::vector<uint8_t> onRoad(n, 0), onRail(n, 0);
+        for (const auto& road : towns.roads)
+            for (const int32_t i : road) if (size_t(i) < n) onRoad[size_t(i)] = 1;
+        // each sector's chief place: its town, else its largest (the first found of the largest kind)
+        std::vector<int> chief(size_t(SectorCapacity) + 1, -1);
+        for (int k = 0; k < int(towns.places.size()); k++)
+        {
+            const EarthPlace& p = towns.places[size_t(k)];
+            if (p.sector < 1 || p.sector > SectorCapacity) continue;
+            int& c = chief[size_t(p.sector)];
+            if (c < 0 || towns.places[size_t(c)].kind < p.kind) c = k;
+        }
+        std::vector<double> dist;
+        std::vector<int32_t> from;
+        for (int a = 1; a <= g.count && a <= SectorCapacity; a++)
+            for (int b = a + 1; b <= g.count && b <= SectorCapacity; b++)
+            {
+                if (!g.adjacent[size_t(a)][size_t(b)] || !railways::Linked(seed, a, b, percent)) continue;
+                if (chief[size_t(a)] < 0 || chief[size_t(b)] < 0) continue;
+                const EarthPlace &pa = towns.places[size_t(chief[size_t(a)])], &pb = towns.places[size_t(chief[size_t(b)])];
+                const int pad = int(std::hypot(double(pa.x - pb.x), double(pa.y - pb.y)) * 0.5) + 16;
+                const int x0 = std::max(1, std::min(pa.x, pb.x) - pad), x1 = std::min(W - 2, std::max(pa.x, pb.x) + pad);
+                const int y0 = std::max(1, std::min(pa.y, pb.y) - pad), y1 = std::min(H - 2, std::max(pa.y, pb.y) + pad);
+                const int bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+                dist.assign(size_t(bw) * size_t(bh), 1e18);
+                from.assign(dist.size(), -1);
+                auto local = [&](int x, int y) { return size_t(y - y0) * size_t(bw) + size_t(x - x0); };
+                using Item = std::pair<double, int32_t>;
+                std::priority_queue<Item, std::vector<Item>, std::greater<Item>> open;
+                auto guess = [&](int x, int y) { return std::hypot(double(x - pb.x), double(y - pb.y)) * 0.3; };
+                dist[local(pa.x, pa.y)] = 0;
+                open.push({ guess(pa.x, pa.y), int32_t(local(pa.x, pa.y)) });
+                const size_t target = local(pb.x, pb.y);
+                constexpr int dx8[8] = { 1, -1, 0, 0, 1, 1, -1, -1 }, dy8[8] = { 0, 0, 1, -1, 1, -1, 1, -1 };
+                while (!open.empty())
+                {
+                    const auto [f, li] = open.top();
+                    open.pop();
+                    const int x = li % bw + x0, y = li / bw + y0;
+                    if (f - guess(x, y) > dist[size_t(li)] + 1e-9) continue;
+                    if (size_t(li) == target) break;
+                    for (int d = 0; d < 8; d++)
+                    {
+                        const int ax = x + dx8[d], ay = y + dy8[d];
+                        if (ax < x0 || ay < y0 || ax > x1 || ay > y1) continue;
+                        const size_t e = at(ax, ay);
+                        if (!g.labels[e]) continue;     // (never the sea)
+                        double c = onRail[e] ? 0.3 : (1.0 + std::abs(double(broad[e]) - double(broad[at(x, y)])) * 10.0) * (onRoad[e] ? 0.7 : 1.0);
+                        if (e < rivers.flow.size() && rivers.flow[e] && !onRail[e]) c += 6.0;      // (a bridge)
+                        if (d >= 4) c *= 1.4142;
+                        const size_t lj = local(ax, ay);
+                        if (dist[size_t(li)] + c < dist[lj]) { dist[lj] = dist[size_t(li)] + c; from[lj] = li; open.push({ dist[lj] + guess(ax, ay), int32_t(lj) }); }
+                    }
+                }
+                if (dist[target] >= 1e17) continue;
+                std::vector<std::array<double, 2>> path;
+                for (int32_t li = int32_t(target); li >= 0; li = from[size_t(li)])
+                {
+                    const int x = li % bw + x0, y = li / bw + y0;
+                    path.push_back({ x + 0.5, y + 0.5 });
+                    onRail[at(x, y)] = 1;
+                }
+                std::reverse(path.begin(), path.end());
+                // smoothed: two running means of seven, the ends kept where they are
+                for (int pass = 0; pass < 2 && path.size() > 7; pass++)
+                {
+                    std::vector<std::array<double, 2>> sm = path;
+                    for (size_t i = 1; i + 1 < path.size(); i++)
+                    {
+                        const size_t r = std::min<size_t>({ 3, i, path.size() - 1 - i });
+                        double sx = 0, sy = 0;
+                        for (size_t j = i - r; j <= i + r; j++) { sx += path[j][0]; sy += path[j][1]; }
+                        sm[i] = { sx / double(2 * r + 1), sy / double(2 * r + 1) };
+                    }
+                    path = std::move(sm);
+                }
+                EarthRailway rail;
+                rail.points = std::move(path);
+                rail.a = a; rail.b = b;
+                out.push_back(std::move(rail));
+            }
+        return out;
+    }
+
+    std::vector<EarthRailway> RailwaysOf(const Geography& g, uint64_t seed, int percent)
+    {
+        static std::mutex lock;
+        static std::string key;
+        static std::vector<EarthRailway> rails;
+        std::lock_guard<std::mutex> hold(lock);
+        const std::string k = g.line + "/" + std::to_string(g.width) + "x" + std::to_string(g.height) + "/" + std::to_string(g.count) + "/" +
+                              std::to_string(seed) + "/" + std::to_string(percent);
+        if (k != key) { rails = EarthRailways(g, seed, percent); key = k; }
+        return rails;
+    }
+
     std::vector<uint8_t> CoverOf(const Geography& g)
     {
         static std::mutex lock;
@@ -731,6 +839,31 @@ namespace wow::warmap
                 for (int yy = p.y - 1; yy <= p.y + 1; yy++)
                     for (int xx = p.x - 1; xx <= p.x + 1; xx++)
                         if (xx >= 0 && yy >= 0 && xx < W && yy < H && (p.kind > 0 || (xx == p.x && yy == p.y))) townMark[size_t(yy) * size_t(W) + size_t(xx)] = 2;
+        }
+        // (round 647) the earth's railways: each segment walked a quarter pixel at a time, every fourth pixel along
+        // left out
+        if (look.railPercent > 0)
+        {
+            if (townMark.empty()) townMark.assign(out.size(), 0);
+            for (const EarthRailway& r : RailwaysOf(g, look.railSeed, look.railPercent))
+            {
+                int step = 0;
+                long last = -1;
+                for (size_t k = 1; k < r.points.size(); k++)
+                {
+                    const double ax = r.points[k - 1][0], ay = r.points[k - 1][1], bx = r.points[k][0], by = r.points[k][1];
+                    const int parts = std::max(1, int(std::hypot(bx - ax, by - ay) * 4));
+                    for (int t = 0; t <= parts; t++)
+                    {
+                        const int x = int(ax + (bx - ax) * t / parts), y = int(ay + (by - ay) * t / parts);
+                        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+                        const long i = long(y) * W + x;
+                        if (i == last) continue;
+                        last = i;
+                        if (step++ % 4 != 3 && g.labels[size_t(i)]) townMark[size_t(i)] = 3;
+                    }
+                }
+            }
         }
         // (round 646) the earth's land cover
         const std::vector<uint8_t> cover = look.cover ? CoverOf(g) : std::vector<uint8_t>{};
@@ -863,7 +996,7 @@ namespace wow::warmap
                     continue;
                 }
                 if (look.borders && g.sectorMap.size() == out.size() && g.sectorMap[i] > g.borderBase) { out[i] = c.land.front(); continue; }
-                if (!townMark.empty() && townMark[i] == 2) { out[i] = c.land.front(); continue; }
+                if (!townMark.empty() && (townMark[i] == 2 || townMark[i] == 3)) { out[i] = c.land.front(); continue; }
                 if (!townMark.empty() && townMark[i] == 1)
                 {
                     Rgb want = Scale(hills, 0.85);

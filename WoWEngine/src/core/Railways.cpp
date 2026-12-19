@@ -440,4 +440,17 @@ namespace wow::railways
         }
         return bestScore >= 0;
     }
+
+    size_t ClearOfLines(std::vector<SceneryObject>& list, const std::vector<Line>& lines, double bed, double cell)
+    {
+        if (lines.empty()) return 0;
+        const size_t before = list.size();
+        std::erase_if(list, [&](const SceneryObject& o) {
+            const bool building = o.type >= 230 && o.type <= 279, circle = o.type >= 0xCF && o.type <= 0xD4;
+            if (!building && !circle) return false;
+            const Near n = Nearest(lines, o.x, o.y);
+            return n.found && n.distance < bed + (building ? 3.0 : 1.5) * cell;
+        });
+        return before - list.size();
+    }
 }

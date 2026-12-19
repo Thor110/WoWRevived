@@ -630,6 +630,14 @@ int main(int argc, char** argv)
                 }
                 if (q.version >= 7)     // (round 646) its land cover
                     wow::procmap::AddCover(q.frame, wow::warmap::CoverOf(*g), g->width, g->height);
+                if (q.version >= 8)     // (round 647) its railways: WOWENGINE_RAILS=<percent> (the line's rails=; none unset)
+                    if (const char* rp = std::getenv("WOWENGINE_RAILS"))
+                    {
+                        std::vector<std::vector<std::array<double, 2>>> lines;
+                        for (const auto& r : wow::warmap::RailwaysOf(*g, seed, std::atoi(rp))) lines.push_back(r.points);
+                        wow::procmap::AddRails(q.frame, lines);
+                        for (const auto& run : wow::procmap::FrameRailsWorld(q.frame, q.width, q.height, q.cell)) q.rails.push_back(run);
+                    }
                 std::vector<int> around;
                 for (int n : g->neighbours[size_t(sector)]) if (n > 0) around.push_back(n); else if (n < 0) break;
                 for (const wow::procmap::Way& w : wow::procmap::WaysIn(g->labels, g->width, g->height, q.frame, sector, around, t.width, t.height, int32_t(t.header[9])))
@@ -672,6 +680,14 @@ int main(int argc, char** argv)
                     for (const auto& o : m.scenery)
                         if (o.type >= 0xD0 && o.type <= 0xDF) trees += std::to_string(int(o.x / cw)) + " " + std::to_string(int(o.y / cw)) + "\n";
                     put(out / (std::string(name) + "-trees.txt"), std::vector<uint8_t>(trees.begin(), trees.end()));
+                    // (round 647) the railways it was made knowing, sNN-rails.txt: one line each, "x y" pairs in cells
+                    std::string rails;
+                    for (const auto& run : q.rails)
+                    {
+                        for (const auto& [x, y] : run) rails += std::to_string(x / cw) + " " + std::to_string(y / cw) + " ";
+                        rails += "\n";
+                    }
+                    put(out / (std::string(name) + "-rails.txt"), std::vector<uint8_t>(rails.begin(), rails.end()));
                 }
                 if (!q.frame.cover.empty())
                 {
@@ -842,6 +858,14 @@ int main(int argc, char** argv)
                 }
                 if (q.version >= 7)     // (round 646) its land cover
                     wow::procmap::AddCover(q.frame, wow::warmap::CoverOf(*g), g->width, g->height);
+                if (q.version >= 8)     // (round 647) its railways: WOWENGINE_RAILS=<percent> (the line's rails=; none unset)
+                    if (const char* rp = std::getenv("WOWENGINE_RAILS"))
+                    {
+                        std::vector<std::vector<std::array<double, 2>>> lines;
+                        for (const auto& r : wow::warmap::RailwaysOf(*g, seed, std::atoi(rp))) lines.push_back(r.points);
+                        wow::procmap::AddRails(q.frame, lines);
+                        for (const auto& run : wow::procmap::FrameRailsWorld(q.frame, q.width, q.height, q.cell)) q.rails.push_back(run);
+                    }
                 std::vector<int> around;
                 for (int n : g->neighbours[size_t(sector)]) if (n > 0) around.push_back(n); else if (n < 0) break;
                 std::vector<std::array<int, 2>> places;
@@ -1575,6 +1599,7 @@ int main(int argc, char** argv)
                 if (v >= 5) look.riverArea = -1;
                 look.towns = v >= 6;
                 look.cover = v >= 7;
+                if (v >= 8) { look.railPercent = line->rails; look.railSeed = line->seed; }
             }
             look.tints = wow::warmap::ParseTints(line->tint);
             // (round 529) the Human map's grid (WOWENGINE_GRID=<degrees>, WOWENGINE_FOLDS=<hundredths>) and paper rows

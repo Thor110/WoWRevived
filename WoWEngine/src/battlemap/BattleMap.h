@@ -276,6 +276,9 @@ namespace wow
             std::vector<std::array<int, 2>> railExits;
             uint64_t railSeed = 0;
             std::string railSourceMap;
+            // (round 647, mapgen=8) a procedural map matching its war map: the earth's railways on it as lines (world
+            // units), laid in place of railExits' plan
+            std::vector<railways::Line> madeRailLines;
             // (round 611, [Modern] "Stations on every railway") stations by rule on any map's railways
             bool stationsByRule = false;
             bool levelRails = true;        // (round 614, [Modern] "Level made railways") a made railway's ground graded

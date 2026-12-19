@@ -8,6 +8,30 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-647 (round 647, v0.3.5 update 647)
+
+The war map's railways are the battle maps' railways, and nothing is built on a railway any more (phase 2; the owner:
+"not bad at all, I found a building on the railway so that is something to watch for but yes continue!").
+
+- **No buildings on the railways** (every kind of battle map): a Multiverse earth with railways (`rails=`) lays them
+  over the battle map, and on the original and remixed maps (Battle maps 1-4) the map's own buildings stayed where
+  they were, so a house could stand on the track. Now, as the map loads, any building within three cells of the bed
+  and any tree within a cell and a half are taken away (the log says how many). Saves and replays are unchanged.
+- **Railways on the earth** (`mapgen=8`, the new default, with Battle maps: procedural, Match the war map on and
+  `rails=` above 0): the earth lays each railway itself, between the chief towns of two neighbouring sectors (the
+  pairs `rails=` picks, as before), over the land the easy way: along the valleys and the roads, round the hills, a
+  river crossed only where it must be, never across the sea; where two lines meet they share the track. The war map
+  draws them (Layered war map 2) as a dashed dark line, and each battle map lays the same line through it, so a
+  railway leaves one map where it enters the next.
+- The war map's towns and land cover now show on those earths whatever the Rivers setting.
+- Measured (`wowdump --mapgen-check`, 12 sectors): unchanged without railways (122 of 132 in range).
+- Lines written before keep their map (`mapgen=1`-`7`; with `mapgen=7` the railways are planned on the battle map as
+  before).
+- Underneath: `railways::ClearOfLines` (BattleMap::LoadScenery); `warmap::EarthRailways` / `RailwaysOf`,
+  `ReliefLook::railPercent` / `railSeed`; `procmap::AddRails` (`Frame::rails`) and `FrameRailsWorld`;
+  `BattleMap::Setup::madeRailLines`; `--mapgen-earth` writes each map's railways (sNN-rails.txt, with
+  WOWENGINE_RAILS=N set); `--earth-picture` paints them; two tests.
+
 ## WoWEngine-update-646 (round 646, v0.3.5 update 646)
 
 The war map's land cover is the battle maps' ground (phase 2; the owner: "Continue phase 2").

@@ -313,6 +313,9 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   the battle maps (`mapgen=6`) and drawn on the war map. Next: the land cover (2), then 13, 14 and 16.
   Round 646 (the owner: "Continue phase 2"): phase 2's land cover (`warmap::LandCover`), followed by the battle maps'
   ground and woods (`mapgen=7`) and tinting the war map. Next: the railways on the roads' places (2), then 13, 14 and 16.
+  Round 647 (the owner: "not bad at all, I found a building on the railway so that is something to watch for but yes continue!"): phase 2's railways (`warmap::EarthRailways`), drawn on the war map and laid by the
+  battle maps (`mapgen=8`); a railway laid over any battle map clears its bed of buildings and trees
+  (`railways::ClearOfLines`). Phase 2 done. Next: 13, 14 and 16.
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.

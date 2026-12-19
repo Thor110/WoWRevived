@@ -159,7 +159,7 @@ namespace wow
             }
         }
         // (round 611, TASKLIST A6f) a made earth's railways, from its seed, toward the sectors they run to
-        if (!s.railExits.empty()) LayMadeRails(t);
+        if (!s.railExits.empty() || !s.madeRailLines.empty()) LayMadeRails(t);
         land = Landscape::Create(t, Landscape::Tweaks{ s.maxSlope, s.noBuildBorder });
         tiles = TerrainTiles::Load(t);
         {
@@ -2669,6 +2669,11 @@ namespace wow
             const int worldH = int((int64_t(land.Height()) * land.Cell()) >> 16);
             for (SceneryObject& o : list)
                 if (o.x < 0 || o.y < 0 || o.x >= land.WorldWidth() || o.y >= worldH) { o.x = 0; o.y = 0; }
+            // (round 647, the owner: "I found a building on the railway") a made earth's railways laid over this map:
+            // its buildings and woods on the new track taken away (a procedural map's are kept off it already)
+            if (!madeRails.empty())
+                if (const size_t gone = railways::ClearOfLines(list, madeRails, MadeRailBed, double(land.Cell()) / 65536.0))
+                    SDL_Log("Railways: %zu buildings and tree circles taken off the made railways", gone);
             // (round 606, core/Station.h) [Modern] "Railway stations": the game's own sector maps' stations beside their
             // railways, after the rest (no rand() of theirs), unless one stands there already (a sector's own file)
             // (round 611, [Modern] "Stations on every railway") or by rule, on any map with a railway, a made one too
@@ -5340,7 +5345,8 @@ namespace wow
     {
         const Landscape here = Landscape::Create(t);
         const double w = here.WorldWidth(), h = double((int64_t(here.Height()) * here.Cell()) >> 16);
-        madeRails = railways::PlanFromPlaces(setup.railSeed, setup.railExits, w, h);     // (round 642: shared with the procedural maps)
+        madeRails = !setup.madeRailLines.empty() ? setup.madeRailLines     // (round 647: the earth's own)
+                  : railways::PlanFromPlaces(setup.railSeed, setup.railExits, w, h);     // (round 642: shared with the procedural maps)
         if (madeRails.empty()) return;
         if (setup.levelRails) GradeMadeRails(t);
         const Landscape graded = Landscape::Create(t);
