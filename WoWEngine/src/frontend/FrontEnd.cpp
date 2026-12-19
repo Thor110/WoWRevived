@@ -3880,6 +3880,22 @@ namespace wow
         // (round 438, the owner: "the enemy ai definitely works in the new maps ... they can traverse the new terrain")
         // a battle skirmish's too, with lands=1 (off by default): its land made from its seed on its sector, made
         // afresh each battle ("sk" files), so the arena can play the AI against itself on made land
+        // (round 611) a made earth's railways leave this sector's map at the places its neighbours' units come in by
+        // (round 642: here, so a procedural map is made knowing them as well as the battle map laying them)
+        auto railPlaces = [&]() {
+            std::vector<std::array<int, 2>> out;
+            if (!playingEarth || playingEarth->rails <= 0 || !warmap::Geo().generated) return out;
+            for (const int* nb = warmap::Neighbours(b.sector); *nb >= 0; nb++)
+            {
+                const int n = *nb;
+                if (!(warmap::RouteLinkKind(b.sector, n) & 1) || !railways::Linked(playingEarth->seed, b.sector, n, playingEarth->rails)) continue;
+                int x = 0, y = 0;
+                if (!s.entryPoint || !s.entryPoint(warmap::EntrySector(b.sector, n), 0, x, y))     // (round 640: a procedural map's own)
+                    deploy::EntryPoint(warmap::EntrySector(b.sector, n), s.sector, 0, x, y);
+                if (x || y) out.push_back({ x, y });
+            }
+            return out;
+        };
         std::string madeLand;
         const std::optional<skirmish::Settings>& landSk = BattleSkirmish();     // (round 555: a network skirmish's too)
         const bool skirmishLand = !playingEarth && landSk && landSk->kind == skirmish::Kind::Battle && landSk->lands;
@@ -3986,6 +4002,19 @@ namespace wow
                         q.coastal = !warmap::Landlocked(b.sector);
                         q.frame = frame;
                         if (const int gen = skirmishLand ? landSk->mapGen : playingEarth->mapGen) q.version = gen;   // (round 641: a line's own generator)
+                        // (round 642, mapgen=3) the railways the battle map will lay on it (BattleMap::LayMadeRails' own
+                        // plan), so its buildings and woods keep off them and the water under them is bridged
+                        if (!skirmishLand)
+                        {
+                            const Landscape here = Landscape::Create(src);
+                            const double rw = here.WorldWidth(), rh = double((int64_t(here.Height()) * here.Cell()) >> 16);
+                            for (const railways::Line& line : railways::PlanFromPlaces(package::SectorSeed(playingEarth->seed, b.sector), railPlaces(), rw, rh))
+                            {
+                                std::vector<std::pair<double, double>> pts;
+                                for (const auto& pt : line.points) pts.push_back({ pt[0], pt[1] });
+                                q.rails.push_back(std::move(pts));
+                            }
+                        }
                         for (const procmap::Way& w : ways)
                         {
                             q.keepDry.push_back({ w.landX, w.landY, 6 });
@@ -4015,10 +4044,11 @@ namespace wow
                         if (const IndexedImage* original = res.GetFileImage(mini))
                             res.SetGeneratedImage(base + (res.Human() ? "h.spr" : "m.spr"), procmap::MiniMap(m.land, src, *original));
                         res.SetGeneratedFile("dat\\" + std::string(file) + ".nsb", WriteScenery(m.scenery));
-                        SDL_Log("Multiverse: sector %d's procedural battle map made (%d x %d, %s, looks %d, mapgen %d): %d rivers, %d road cells, %d tree circles, %d joined, %d settlements, %d buildings, %d lamps, %d bridges",
-                                b.sector, m.land.width, m.land.height, q.frame.Empty() ? "from the seed" : "matching the war map", m.looksIndex, q.version,
-                                m.rivers, m.roads, m.trees, m.joined, m.settlements, m.buildings, m.lamps, m.bridges);
+                        SDL_Log("Multiverse: sector %d's procedural battle map made (seed 0x%016llx, %d x %d, %s, looks %d, mapgen %d): %d rivers, %d road cells, %d tree circles, %d joined, %d settlements, %d buildings, %d lamps, %d bridges, %d necks, %d railways, %d railway bridges, %d embankments, %d docks",
+                                b.sector, static_cast<unsigned long long>(q.seed), m.land.width, m.land.height, q.frame.Empty() ? "from the seed" : "matching the war map", m.looksIndex, q.version,
+                                m.rivers, m.roads, m.trees, m.joined, m.settlements, m.buildings, m.lamps, m.bridges, m.necks, int(q.rails.size()), m.railBridges, m.embankments, m.docks);
                         for (const auto& [px, py] : m.places) SDL_Log("Multiverse: a settlement at cell %d,%d", px, py);
+                        for (const auto& [px, py] : m.docksAt) SDL_Log("Multiverse: docks at cell %d,%d", px, py);
                         res.SetGeneratedFile(base + ".cls", std::move(m.cls));
                         res.SetGeneratedFile(base + ".atm", std::move(m.atm));
                     }
@@ -4149,14 +4179,8 @@ namespace wow
         // in by, and the neighbour's map has its end facing this one the same way
         if (playingEarth && playingEarth->rails > 0 && warmap::Geo().generated)
         {
-            for (const int* nb = warmap::Neighbours(b.sector); *nb >= 0; nb++)
+            for (auto [x, y] : railPlaces())
             {
-                const int n = *nb;
-                if (!(warmap::RouteLinkKind(b.sector, n) & 1) || !railways::Linked(playingEarth->seed, b.sector, n, playingEarth->rails)) continue;
-                int x = 0, y = 0;
-                if (!s.entryPoint || !s.entryPoint(warmap::EntrySector(b.sector, n), 0, x, y))     // (round 640: a procedural map's own)
-                    deploy::EntryPoint(warmap::EntrySector(b.sector, n), s.sector, 0, x, y);
-                if (!x && !y) continue;
                 if (s.scaleX > 0) x = int(std::lround(x * s.scaleX));
                 if (s.scaleY > 0) y = int(std::lround(y * s.scaleY));
                 s.railExits.push_back({ x, y });

@@ -6,7 +6,7 @@ these steps are the owner's.
 
 ## What's ready
 
-- **The version**: 0.3.5 in WoWEngine/CMakeLists.txt (`project(WoWEngine VERSION 0.3.5 ...)`), update 641. No
+- **The version**: 0.3.5 in WoWEngine/CMakeLists.txt (`project(WoWEngine VERSION 0.3.5 ...)`), update 642. No
   v0.3.5 release exists yet, so the workflow's "Not made already" check passes.
 - **The release notes**: docs/RELEASE-NOTES.md, what's new since v0.3.4 for players. The workflow puts them at the
   top of the release, then the versions and the commit list (sieve_notes.py).
@@ -29,7 +29,7 @@ these steps are the owner's.
    - The notes start with "# WoW Engine v0.3.5" and "What's new since v0.3.4".
    - Each zip extracts to the programs with WoWInstaller, WoWLauncher, WoWEngine, PATCHNOTES.md and the README-*.txt
      guides; the Windows zip also has WoW_patched.exe, Smackw32.dll and _inmm.dll.
-   - On Windows: extract over an install, start WoWLauncher; the Options page says "Patch notes (v0.3.5 update 641)".
+   - On Windows: extract over an install, start WoWLauncher; the Options page says "Patch notes (v0.3.5 update 642)".
 5. **Publish** the draft (Set as the latest release).
 6. **Post on Discord**: from the same run's page, download the **store-notes** artifact and post each block of
    DISCORD.md (between the "----- message n of 4 -----" lines) as one message, in order.

@@ -65,6 +65,10 @@ namespace wow::railways
     // clear of the other exits. Smooth, as points
     // about every 30 world units (round 612)
     std::vector<Line> Plan(uint64_t seed, const std::vector<Exit>& exits, double w, double h, double inset = 40);
+    // (round 642) a sector's railways from the places they leave by (world units, the entry points facing the
+    // neighbours they run to): each place's edge (EdgeExit), two on one edge within 8% of it one, then Plan. The
+    // battle map lays these (BattleMap::LayMadeRails) and a procedural map is made knowing them (procmap::Request::rails)
+    std::vector<Line> PlanFromPlaces(uint64_t seed, const std::vector<std::array<int, 2>>& places, double w, double h);
     // a straight stretch of `half` x 2 world units of any of the lines (nearest a line's middle), for a brush to lay
     // the track from: its two ends, false if none
     bool StraightStretch(const std::vector<Line>& lines, double half, std::array<double, 2>& a, std::array<double, 2>& b);

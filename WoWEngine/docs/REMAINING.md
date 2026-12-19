@@ -1,5 +1,15 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 642): ways in joined, railways, docks
+
+(Round 642, the owner: "work through each one bye one until done".) Done, each in `mapgen=3`: the ways in and sites kept on the main land (a headland, then
+a broad neck; the arena's stranded machine of round 641 is gone, its seed's last attacker now a builder holding at
+its way in, which the defenders never look for: the AI's, not the land's); railways known to the generator, kept
+clear and bridged or embanked over water; docks on open water by coastal towns. Walls and fences: none, as the
+originals have none as scenery. Still to do in phase 7-8: stations placed with the made railways by default (the
+"Stations on every railway" option does it today), settlements taken from the war map's own towns (phase 2),
+`--mapgen-check` (phase 1), then 13-16.
+
 ## Now (round 641): procedural settlements and bridges
 
 (Round 641, the owner: "keep going with the next phases, villages and roads, buildings could all be procedurally

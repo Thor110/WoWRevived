@@ -5333,15 +5333,7 @@ namespace wow
     {
         const Landscape here = Landscape::Create(t);
         const double w = here.WorldWidth(), h = double((int64_t(here.Height()) * here.Cell()) >> 16);
-        std::vector<railways::Exit> exits;
-        for (const auto& e : setup.railExits)
-        {
-            const railways::Exit x = railways::EdgeExit(e[0], e[1], w, h);
-            bool same = false;
-            for (const auto& o : exits) if (o.edge == x.edge && std::abs(o.at - x.at) < 0.08) same = true;
-            if (!same) exits.push_back(x);
-        }
-        madeRails = railways::Plan(setup.railSeed, exits, w, h);
+        madeRails = railways::PlanFromPlaces(setup.railSeed, setup.railExits, w, h);     // (round 642: shared with the procedural maps)
         if (madeRails.empty()) return;
         if (setup.levelRails) GradeMadeRails(t);
         const Landscape graded = Landscape::Create(t);
@@ -5394,7 +5386,7 @@ namespace wow
         landmaker::Land l{ t.width, t.height, editTerrain.heights, editTerrain.tiles, int32_t(t.header[9]), int32_t(t.header[10]), int32_t(t.header[11]) };
         t = Terrain::Load(landmaker::WriteClsAligned(l, *editGround, editGroundTop, &t), editTerrain.tiles);
         editTerrain = t;
-        SDL_Log("Battle map: %zu railways laid toward %zu neighbours (the seed's rails=)", madeRails.size(), exits.size());
+        SDL_Log("Battle map: %zu railways laid toward %zu neighbours (the seed's rails=)", madeRails.size(), setup.railExits.size());
     }
 
     // (round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done

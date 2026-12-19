@@ -28,7 +28,7 @@ namespace wow::procmap
 {
     // the version of the generator's rules (the seed line's mapgen=): a change that makes another map from the same
     // line raises it, and a line keeps the number it was played with (docs/PROCEDURAL-MAPS.md phase 15)
-    constexpr int Version = 2;     // (round 641: 2, the settlements and landmarks)
+    constexpr int Version = 3;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks)
 
     // a ground class's look: up to 16 texels and each one's share in 65,536ths (the commonest first; the shares add
     // up to 65,536 when count isn't 0)
@@ -92,6 +92,9 @@ namespace wow::procmap
         std::vector<std::pair<int, int>> roadEnds;      // world places the roads join (the entry points, the bases)
         int looksIndex = -1;                        // the look set (OriginalLooks' index); -1 picked by the seed
         int version = Version;                      // the generator (mapgen=): 1 the land, roads and woods; 2 its settlements too
+        // (round 642, mapgen=3) the railways the battle map lays on it (railways::Plan, world units): kept clear of
+        // buildings and woods, carried over water on a railway bridge or an embankment
+        std::vector<std::vector<std::pair<double, double>>> rails;
     };
 
     struct Made
@@ -104,6 +107,8 @@ namespace wow::procmap
         std::array<int, 16> classCells{};
         int rivers = 0, roads = 0, trees = 0, joined = 0;
         int settlements = 0, buildings = 0, lamps = 0, bridges = 0;  // (round 641)
+        int necks = 0, railBridges = 0, embankments = 0, docks = 0;  // (round 642)
+        std::vector<std::pair<int, int>> docksAt;       // (round 642) each docks' shore, in cells
         std::vector<std::pair<int, int>> places;        // (round 641) the settlements' middles, in cells, the largest first
     };
     Made Make(const Request& request);

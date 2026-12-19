@@ -300,6 +300,9 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   rather than copied from the originals"): phase 8's first pass as `mapgen=2` (farms, villages, a town, landmarks)
   and bridges over water in phase 7 (PROCEDURAL-MAPS.md 4a, 4b). Next: walls, docks, railways (7), --mapgen-check
   (1), earth layers (2), then 13-16.
+  Round 642 (the owner: "work through each one bye one until done"): `mapgen=3`: the ways in kept on the main land
+  (the arena's stranded unit gone), railways kept clear and bridged or embanked, docks on open water; walls and
+  fences left out (none in the originals). Next: --mapgen-check (1), earth layers (2), then 13-16.
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.

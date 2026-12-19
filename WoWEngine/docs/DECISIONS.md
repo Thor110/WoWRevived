@@ -5,6 +5,15 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 642
+
+- **The owner: "work through each one bye one until done"** (after round 641 named four: the causeway, railways, walls and fences, docks). Settled:
+  - the generator becomes `mapgen=3`; everything new is under it, and `mapgen=2` is checked to make round 641's maps byte for byte;
+  - a way in is first given a headland of coast, then a broad neck if still apart; a boats' way in is kept open where a neck would cross it;
+  - the procedural map takes the railways from the battle map's own plan (`railways::PlanFromPlaces`), so the two always agree; the battle map still lays the track;
+  - walls and fences are left out: the originals place none as scenery, only as the players' defences;
+  - docks go on the sea only (water joined to the map's edge, a third of the cells within 10 of the shore wet), within 20 cells of the town, 30 cells or more apart (a lake gave a town and a village two sets of docks side by side), cranes and dockyards at the originals' measured distances (`wowdump --mapgen-buildings`' new water column).
+
 ## Round 641
 
 - **The owner: "keep going with the next phases, villages and roads, buildings could all be procedurally done rather than copied from the originals".** Settled while building phase 8:

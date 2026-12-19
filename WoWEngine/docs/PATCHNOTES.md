@@ -8,6 +8,34 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-642 (round 642, v0.3.5 update 642)
+
+The rest of the settlements phase, one by one (the owner: "work through each one bye one until done", after round 641 named the causeway, railways,
+walls and fences, and docks).
+
+- **Ways in no longer stranded** (`mapgen=3`, the new default for procedural maps): a way in or a base site the sea
+  or a lake would cut off is drawn on a headland of the coast, and if still apart it is joined to the main land by
+  a neck of land nine vertices wide, before anything else is laid. Round 641's arena found a Martian machine stuck
+  for good on the thin causeway such a place used to get (sector 4, seed 4F2A-91C3-0001-2); on the same seed now
+  every way in and site stands on the main land and every unit there finds its route.
+- **Railways on procedural maps**: on a Multiverse earth with railways (`rails=`), the battle map is made knowing
+  where its railways will run (the same plan the battle map lays them by), so no house, farm or wood stands on the
+  track's bed, and where a line crosses water there is a Railway bridge from bank to bank (up to 16 cells), or an
+  embankment where the water is wider or runs to the map's edge. Bridges span all the water under the track, not
+  only its middle.
+- **Docks**: a coastal town (and half the coastal villages) has docks on the sea nearest it (water joined to the
+  map's edge, never a lake or a pond), one set to a stretch of shore:
+  two or three cranes on a paved quay about three cells in from the water's edge and 2.9 apart, a dockyard behind
+  them joined to the streets, and the docks' sound, as the original maps measure.
+- **Walls and fences** are not added: the original maps have none as scenery (their fences and walls are the
+  players' own defences, built in play), so nothing of that kind is placed by the generator.
+- Lines written before keep their map: `mapgen=2` makes round 641's map byte for byte (checked against round 641's
+  own build on ten maps), `mapgen=1` round 640's.
+- Underneath: `procmap::Version` 3; `Request::rails`; `Made` counts necks, railway bridges, embankments and docks
+  and lists the docks' places (all logged); `railways::PlanFromPlaces`, shared by `BattleMap::LayMadeRails` and the
+  front end; `wowdump --mapgen-buildings` gains a water column, `--mapgen-make` railways (`WOWENGINE_MAPGEN_RAILS`)
+  and a `-rails.txt`; a `mapgen=3` test; the made map's seed in the log line.
+
 ## WoWEngine-update-641 (round 641, v0.3.5 update 641)
 
 Procedural villages, towns, landmarks and bridges (the owner: "keep going with the next phases, villages and roads,

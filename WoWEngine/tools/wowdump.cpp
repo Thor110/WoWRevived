@@ -53,6 +53,7 @@
 #include "warmap/WarMapData.h"
 #include "core/LandMaker.h"
 #include "core/ProcMap.h"
+#include "core/Railways.h"
 #include "core/Deployment.h"
 #include "core/Package.h"
 #include "core/Fractal.h"
@@ -513,6 +514,21 @@ int main(int argc, char** argv)
             q.coastal = !(sector == 3 || sector == 7 || sector == 10 || sector == 13 || sector == 16 || sector == 19 || sector == 20 || sector == 24);
             if (!q.coastal) q.boatEntries.clear();
             if (const char* gen = std::getenv("WOWENGINE_MAPGEN")) q.version = std::atoi(gen);     // (round 641: an earlier generator)
+            if (std::getenv("WOWENGINE_MAPGEN_RAILS"))
+            {
+                // (round 642) railways as a made earth's would run: from the land ways in (the first three), planned
+                // as the battle map plans them (railways::PlanFromPlaces)
+                std::vector<std::array<int, 2>> places;
+                for (const auto& k : q.keepDry) if (places.size() < 3) places.push_back({ k.x, k.y });
+                const wow::Landscape here = wow::Landscape::Create(t);
+                const double rw = here.WorldWidth(), rh = double((int64_t(here.Height()) * here.Cell()) >> 16);
+                for (const auto& line : wow::railways::PlanFromPlaces(q.seed, places, rw, rh))
+                {
+                    std::vector<std::pair<double, double>> pts;
+                    for (const auto& pt : line.points) pts.push_back({ pt[0], pt[1] });
+                    q.rails.push_back(std::move(pts));
+                }
+            }
             const wow::procmap::Made m = wow::procmap::Make(q);
             const std::string out = argv[5];
             auto put = [](const std::string& path, const std::vector<uint8_t>& b) { FILE* f = std::fopen(path.c_str(), "wb"); if (f) { std::fwrite(b.data(), 1, b.size(), f); std::fclose(f); } };
@@ -520,14 +536,26 @@ int main(int argc, char** argv)
             put(out + ".atm", m.atm);
             put(out + ".nsb", wow::WriteScenery(m.scenery));
             const wow::TerrainTiles tiles = wow::TerrainTiles::Load(wow::Terrain::Load(m.cls, m.atm));
-            std::printf("sector %d seed %s: %d x %d, looks %d, %zu bytes, %zu patches, rivers %d, road cells %d, trees %d, joined %d, settlements %d, buildings %d, lamps %d, bridges %d\n", sector, argv[4],
-                        m.land.width, m.land.height, m.looksIndex, m.cls.size(), tiles.offsets.size(), m.rivers, m.roads, m.trees, m.joined, m.settlements, m.buildings, m.lamps, m.bridges);
+            std::printf("sector %d seed %s: %d x %d, looks %d, %zu bytes, %zu patches, rivers %d, road cells %d, trees %d, joined %d, settlements %d, buildings %d, lamps %d, bridges %d, necks %d, railways %zu, railway bridges %d, embankments %d, docks %d\n", sector, argv[4],
+                        m.land.width, m.land.height, m.looksIndex, m.cls.size(), tiles.offsets.size(), m.rivers, m.roads, m.trees, m.joined, m.settlements, m.buildings, m.lamps, m.bridges,
+                        m.necks, q.rails.size(), m.railBridges, m.embankments, m.docks);
             if (FILE* f = std::fopen((out + "-buildings.txt").c_str(), "w"))
             {
                 // (round 641) the buildings and lamps, in cells
-                for (const auto& o : m.scenery) if (o.type >= 230 && o.type <= 279) std::fprintf(f, "%d at %.1f,%.1f\n", o.type, o.x / 20.0, o.y / 20.0);
+                for (const auto& o : m.scenery) if ((o.type >= 230 && o.type <= 279) || (o.type >= 445 && o.type <= 447)) std::fprintf(f, "%d at %.1f,%.1f\n", o.type, o.x / 20.0, o.y / 20.0);
                 std::fclose(f);
             }
+            if (!q.rails.empty())
+                if (FILE* f = std::fopen((out + "-rails.txt").c_str(), "w"))
+                {
+                    // (round 642) the railways, one line each: its points in cells
+                    for (const auto& line : q.rails)
+                    {
+                        for (const auto& [x, y] : line) std::fprintf(f, "%.1f,%.1f ", x / 20.0, y / 20.0);
+                        std::fprintf(f, "\n");
+                    }
+                    std::fclose(f);
+                }
             const auto sh = wow::procmap::ClassShares(m.land);
             for (int k = 1; k < 16; k++) std::printf(" %d:%.1f%%", k, sh[size_t(k)]);
             std::printf("\n");
@@ -874,7 +902,7 @@ int main(int argc, char** argv)
                 }
                 catch (const std::exception&) {}
             }
-            struct Row { int count = 0; std::vector<double> road, nearest; std::map<int, int> under; };
+            struct Row { int count = 0; std::vector<double> road, nearest, water; std::map<int, int> under; };
             std::map<int, Row> rows;
             for (int sector = 1; sector <= 30; sector++)
             {
@@ -905,6 +933,11 @@ int main(int argc, char** argv)
                         for (int dx = -15; dx <= 15; dx++)
                             if (classAt(int(cx) + dx, int(cy) + dy) == 10) best = std::min(best, std::hypot(dx + 0.5 - (cx - int(cx)), dy + 0.5 - (cy - int(cy))));
                     r.road.push_back(best);
+                    double wet = 99;     // (round 642) the nearest water (classes 1-3): the docks' and the mills' shore
+                    for (int dy = -15; dy <= 15; dy++)
+                        for (int dx = -15; dx <= 15; dx++)
+                            if (const int k = classAt(int(cx) + dx, int(cy) + dy); k >= 1 && k <= 3) wet = std::min(wet, std::hypot(dx + 0.5 - (cx - int(cx)), dy + 0.5 - (cy - int(cy))));
+                    r.water.push_back(wet);
                     if (argc == 4 && std::atoi(argv[3]) == 0 && o.type >= 268 && o.type <= 271)
                     {
                         // (the shops' two looks: which way the nearest road cell lies)
@@ -921,12 +954,12 @@ int main(int argc, char** argv)
                 }
             }
             auto median = [](std::vector<double> v) { if (v.empty()) return 0.0; std::sort(v.begin(), v.end()); return v[v.size() / 2]; };
-            std::printf("| Type | Width x depth | Radius (cells) | Count | Road (median) | Nearest building | Under (class: count) |\n|---|---|---|---|---|---|---|\n");
+            std::printf("| Type | Width x depth | Radius (cells) | Count | Road (median) | Water (median) | Nearest building | Under (class: count) |\n|---|---|---|---|---|---|---|---|\n");
             for (const auto& [t, r] : rows)
             {
                 std::string under;
                 for (const auto& [c, n] : r.under) under += std::to_string(c) + ":" + std::to_string(n) + " ";
-                std::printf("| %d | %d x %d | %.1f | %d | %.1f | %.1f | %s|\n", t, size[t].first, size[t].second, radius[t], r.count, median(r.road), median(r.nearest), under.c_str());
+                std::printf("| %d | %d x %d | %.1f | %d | %.1f | %.1f | %.1f | %s|\n", t, size[t].first, size[t].second, radius[t], r.count, median(r.road), median(r.water), median(r.nearest), under.c_str());
             }
             return 0;
         }

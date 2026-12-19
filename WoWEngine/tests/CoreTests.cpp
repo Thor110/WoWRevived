@@ -1513,7 +1513,7 @@ TEST("procmap: settlements, landmarks and bridges by rule (mapgen=2, round 641)"
     const int cell = 20;
     q.keepDry = { { 20 * cell, 125 * cell, 6 }, { 230 * cell, 125 * cell, 6 }, { 125 * cell, 20 * cell, 6 } };
     q.roadEnds = { { 20 * cell, 125 * cell }, { 230 * cell, 125 * cell }, { 125 * cell, 20 * cell } };
-    CHECK_EQ(q.version, wow::procmap::Version);
+    q.version = 2;      // (round 642: the second generator's rules kept)
     const wow::procmap::Made a = wow::procmap::Make(q), b = wow::procmap::Make(q);
     CHECK(a.cls == b.cls);
     CHECK_EQ(a.scenery.size(), b.scenery.size());
@@ -1550,4 +1550,107 @@ TEST("procmap: settlements, landmarks and bridges by rule (mapgen=2, round 641)"
     const wow::procmap::Made one = wow::procmap::Make(q);
     CHECK_EQ(one.buildings, 0);
     CHECK_EQ(one.settlements, 0);
+}
+
+TEST("procmap: ways in on the main land, railways kept clear and bridged, docks on the shore (mapgen=3, round 642)")
+{
+    const int cell = 20, CW = 250;
+    auto request = [&](uint64_t seed) {
+        wow::procmap::Request q;
+        q.seed = seed;
+        q.width = 251;
+        q.height = 251;
+        q.coastal = true;
+        q.keepDry = { { 8 * cell, 125 * cell, 6 }, { 242 * cell, 125 * cell, 6 }, { 125 * cell, 8 * cell, 6 }, { 125 * cell, 242 * cell, 6 } };
+        q.roadEnds = { { 8 * cell, 125 * cell }, { 242 * cell, 125 * cell }, { 125 * cell, 8 * cell }, { 125 * cell, 242 * cell } };
+        // the sea: a boat's way in near a corner, kept open to the edge
+        q.boatEntries = { { 200 * cell, 205 * cell } };
+        // a railway right across the map, a point every 30 world units, on row 100
+        std::vector<std::pair<double, double>> line;
+        for (double x = 2 * cell; x <= 248 * cell; x += 30) line.push_back({ x, 100.0 * cell });
+        q.rails.push_back(line);
+        return q;
+    };
+    CHECK_EQ(request(1).version, wow::procmap::Version);
+    CHECK_EQ(wow::procmap::Version, 3);
+    int docks = 0, railBridges = 0, embankments = 0;
+    // (13, 17 and 22 have a town by the sea, so docks; the others' towns stand inland)
+    for (const uint64_t seed : { 1, 2, 3, 4, 5, 13, 17, 22 })
+    {
+        const wow::procmap::Request q = request(0x5EED642 + seed);
+        const wow::procmap::Made a = wow::procmap::Make(q), b = wow::procmap::Make(q);
+        CHECK(a.cls == b.cls);
+        CHECK_EQ(a.scenery.size(), b.scenery.size());
+        auto cls = [&](int x, int y) { return a.atm[size_t(std::clamp(y, 0, CW - 1)) * size_t(CW) + size_t(std::clamp(x, 0, CW - 1))] & 15; };
+        auto wet = [](int k) { return k >= 1 && k <= 3; };
+        // every way in on the largest piece of dry land (its vertices, side by side)
+        const int W = a.land.width, H = a.land.height;
+        std::vector<int> piece(a.land.heights.size(), -1);
+        std::vector<size_t> sizes;
+        for (size_t s0 = 0; s0 < piece.size(); s0++)
+        {
+            if (!a.land.heights[s0] || piece[s0] >= 0) continue;
+            std::vector<size_t> qq{ s0 };
+            piece[s0] = int(sizes.size());
+            for (size_t k = 0; k < qq.size(); k++)
+            {
+                const int x = int(qq[k] % size_t(W)), y = int(qq[k] / size_t(W));
+                for (const auto& [dx, dy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                {
+                    const int ax = x + dx, ay = y + dy;
+                    if (ax < 0 || ay < 0 || ax >= W || ay >= H) continue;
+                    const size_t j = size_t(ay) * size_t(W) + size_t(ax);
+                    if (a.land.heights[j] && piece[j] < 0) { piece[j] = piece[s0]; qq.push_back(j); }
+                }
+            }
+            sizes.push_back(qq.size());
+        }
+        const int mainPiece = int(std::max_element(sizes.begin(), sizes.end()) - sizes.begin());
+        for (const auto& k : q.keepDry) CHECK_EQ(piece[size_t(k.y / cell) * size_t(W) + size_t(k.x / cell)], mainPiece);
+        // no building on the railway's bed; every cell under the line dry or under a railway bridge
+        std::vector<std::pair<double, double>> spans;
+        for (const wow::SceneryObject& o : a.scenery)
+        {
+            if (o.type == 447)
+            {
+                CHECK(!wet(cls(o.extra[0] / cell, o.extra[1] / cell)));
+                CHECK(!wet(cls(o.extra[2] / cell, o.extra[3] / cell)));
+                spans.push_back({ std::min(o.extra[0], o.extra[2]) / double(cell) - 1, std::max(o.extra[0], o.extra[2]) / double(cell) + 1 });
+            }
+            if (o.type >= 230 && o.type <= 279 && o.type != 272) CHECK(std::abs(o.y / double(cell) - 100.0) > 4.0);
+            if (o.type == 243)
+            {
+                // a crane on the quay's paving, the water a few cells off
+                const int x = o.x / cell, y = o.y / cell;
+                CHECK_EQ(cls(x, y), 10);
+                bool water = false;
+                for (int dy = -6; dy <= 6; dy++)
+                    for (int dx = -6; dx <= 6; dx++) water |= wet(cls(x + dx, y + dy));
+                CHECK(water);
+            }
+        }
+        // (a cell is 1310982 / 65536 world units, a little over 20: the line runs along row 99.98, its bed the rows
+        // either side)
+        for (int x = 3; x < CW - 3; x++)
+            for (const int row : { 99, 100 })
+            {
+                if (!wet(cls(x, row))) continue;
+                bool bridged = false;
+                for (const auto& [lo, hi] : spans) bridged |= x >= lo && x <= hi;
+                CHECK(bridged);
+            }
+        docks += a.docks;
+        railBridges += a.railBridges;
+        embankments += a.embankments;
+    }
+    CHECK(docks >= 1);
+    CHECK(railBridges + embankments >= 1);
+    // the second generator ignores the railways: the same map with them or without
+    wow::procmap::Request q2 = request(0x5EED642);
+    q2.version = 2;
+    const wow::procmap::Made with = wow::procmap::Make(q2);
+    q2.rails.clear();
+    const wow::procmap::Made without = wow::procmap::Make(q2);
+    CHECK(with.cls == without.cls);
+    CHECK_EQ(with.necks + with.railBridges + with.embankments + with.docks, 0);
 }

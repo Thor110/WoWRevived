@@ -324,6 +324,19 @@ namespace wow::railways
         return e;
     }
 
+    std::vector<Line> PlanFromPlaces(uint64_t seed, const std::vector<std::array<int, 2>>& places, double w, double h)
+    {
+        std::vector<Exit> exits;
+        for (const auto& e : places)
+        {
+            const Exit x = EdgeExit(e[0], e[1], w, h);
+            bool same = false;
+            for (const auto& o : exits) if (o.edge == x.edge && std::abs(o.at - x.at) < 0.08) same = true;
+            if (!same) exits.push_back(x);
+        }
+        return Plan(seed, exits, w, h);
+    }
+
     std::vector<Line> Plan(uint64_t seed, const std::vector<Exit>& exits, double w, double h, double inset)
     {
         std::vector<Line> out;

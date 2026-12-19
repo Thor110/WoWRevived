@@ -358,3 +358,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 639 | 639 (the engine at 383) | - | - | WoW Engine: the plan for procedural battle maps that match the war map (docs/PROCEDURAL-MAPS.md); no change to the game. |
 | 640 | 640 (the engine at 383) | - | - | WoW Engine: procedural Multiverse battle maps (lands=5, experimental) that match the war map around the sector; units come in from the side they came from. |
 | 641 | 641 (the engine at 383) | - | - | WoW Engine: procedural battle maps build their own farms, villages, towns, landmarks and bridges by rule (mapgen=2). |
+| 642 | 642 (the engine at 383) | - | - | WoW Engine: procedural battle maps keep every way in on the main land, bridge or embank their railways with nothing built on the track, and give coastal towns docks (mapgen=3). |

@@ -322,6 +322,11 @@ namespace wow::procmap
             }
         }
         const double seaReach = 0.18 + Unit(Mix(seed ^ 0x5EBull)) * 0.17;
+        // (mapgen=3, round 642) the ways in and the sites stand on land: the coast drawn round each, a headland about
+        // 18 vertices across, so none is left on an island or at the end of a long spit of land
+        std::vector<std::pair<int, int>> keepAt;
+        if (q.version >= 3)
+            for (const Request::Keep& k : q.keepDry) keepAt.push_back(toVertex(k.x, k.y));
         for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++)
             {
@@ -348,6 +353,11 @@ namespace wow::procmap
                     // lakes in the lowest hollows
                     if (hills < 0.24) wet = std::min(wet, 0.5 + (hills - 0.24) * 8.0 + 0.1);
                 }
+                for (const auto& [kx, ky] : keepAt)
+                {
+                    const double dk = std::hypot(double(x - kx), double(y - ky));
+                    if (dk < 18) wet = std::max(wet, 0.5 + (18 - dk) * 0.08);
+                }
                 e[V(x, y)] = h0;
                 landness[V(x, y)] = wet;
             }
@@ -359,12 +369,12 @@ namespace wow::procmap
         for (size_t i = 0; i < e.size(); i++)
             if (landness[i] > 0.5) L.heights[i] = uint8_t(std::clamp(4.0 + (e[i] - lo) / (hi - lo) * 140.0 * std::min(1.0, (landness[i] - 0.5) * 6.0 + 0.15), 3.0, 255.0));
 
-        std::vector<uint8_t> riverV(e.size(), 0), keepV(e.size(), 0), roadC(size_t(CW) * size_t(CH), 0);
+        std::vector<uint8_t> riverV(e.size(), 0), keepV(e.size(), 0), boatV(e.size(), 0), roadC(size_t(CW) * size_t(CH), 0);
         // ---- phase 5: the boats' ways in, sea joined to the edge ----
         auto wetDisc = [&](int vx, int vy, int r) {
             for (int y = std::max(0, vy - r); y <= std::min(H - 1, vy + r); y++)
                 for (int x = std::max(0, vx - r); x <= std::min(W - 1, vx + r); x++)
-                    if ((x - vx) * (x - vx) + (y - vy) * (y - vy) <= r * r) L.heights[V(x, y)] = 0;
+                    if ((x - vx) * (x - vx) + (y - vy) * (y - vy) <= r * r) { L.heights[V(x, y)] = 0; boatV[V(x, y)] = 1; }
         };
         for (const auto& [bx, by] : q.boatEntries)
         {
@@ -441,6 +451,83 @@ namespace wow::procmap
                     y = ny;
                 }
                 m.rivers++;
+            }
+        }
+        // ---- (mapgen=3, round 642) each way in and base site on the main land, joined by a broad neck ----
+        // A way in or a site the sea or a lake cut off (its place levelled dry above, an island) was joined later by
+        // JoinLand's causeway, three cells wide: the arena found a Martian walker stuck on one (REMAINING.md round
+        // 641, sector 4 seed 0001), the causeway too narrow and steep for the 3 x 3 cells a vehicle's drive takes. So
+        // such a place is joined first by a neck of land nine vertices wide, the shortest way to the main land, its
+        // ground running from the place's height to the shore's
+        if (q.version >= 3 && !q.keepDry.empty())
+        {
+            const size_t nv = e.size();
+            std::vector<int> piece(nv, -1);
+            std::vector<size_t> sizes, queue;
+            for (size_t s0 = 0; s0 < nv; s0++)
+            {
+                if (!L.heights[s0] || piece[s0] >= 0) continue;
+                const int id = int(sizes.size());
+                queue.assign(1, s0);
+                piece[s0] = id;
+                for (size_t k = 0; k < queue.size(); k++)
+                {
+                    const int x = int(queue[k] % size_t(W)), y = int(queue[k] / size_t(W));
+                    for (const auto& [dx, dy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                    {
+                        const int ax = x + dx, ay = y + dy;
+                        if (ax < 0 || ay < 0 || ax >= W || ay >= H) continue;
+                        const size_t j = V(ax, ay);
+                        if (L.heights[j] && piece[j] < 0) { piece[j] = id; queue.push_back(j); }
+                    }
+                }
+                sizes.push_back(queue.size());
+            }
+            if (sizes.size() > 1)
+            {
+                const int mainPiece = int(std::max_element(sizes.begin(), sizes.end()) - sizes.begin());
+                // the way from the main land to every vertex (4 ways), and the step it came by
+                std::vector<int> from(nv, -2);
+                queue.clear();
+                for (size_t i = 0; i < nv; i++) if (piece[i] == mainPiece) { from[i] = -1; queue.push_back(i); }
+                for (size_t k = 0; k < queue.size(); k++)
+                {
+                    const int x = int(queue[k] % size_t(W)), y = int(queue[k] / size_t(W));
+                    for (const auto& [dx, dy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                    {
+                        const int ax = x + dx, ay = y + dy;
+                        if (ax < 0 || ay < 0 || ax >= W || ay >= H) continue;
+                        const size_t j = V(ax, ay);
+                        if (from[j] == -2) { from[j] = int(queue[k]); queue.push_back(j); }
+                    }
+                }
+                std::vector<uint8_t> joinedPiece(sizes.size(), 0);
+                joinedPiece[size_t(mainPiece)] = 1;
+                for (const Request::Keep& k : q.keepDry)
+                {
+                    auto [vx, vy] = toVertex(k.x, k.y);
+                    const int p = piece[V(vx, vy)];
+                    if (p < 0 || joinedPiece[size_t(p)]) continue;
+                    joinedPiece[size_t(p)] = 1;
+                    // the way back to the main land, from the place itself
+                    std::vector<size_t> path;
+                    for (int i = int(V(vx, vy)); i >= 0; i = from[size_t(i)]) path.push_back(size_t(i));
+                    if (path.size() < 2) continue;
+                    const double h0 = L.heights[path.front()], h1 = std::max<double>(4, L.heights[path.back()]);
+                    constexpr int Half = 4;
+                    for (size_t s1 = 0; s1 < path.size(); s1++)
+                    {
+                        const int x = int(path[s1] % size_t(W)), y = int(path[s1] / size_t(W));
+                        const double t = double(s1) / double(path.size() - 1), level = std::max(4.0, h0 * (1 - t) + h1 * t);
+                        for (int yy = std::max(0, y - Half); yy <= std::min(H - 1, y + Half); yy++)
+                            for (int xx = std::max(0, x - Half); xx <= std::min(W - 1, x + Half); xx++)
+                            {
+                                uint8_t& hv = L.heights[V(xx, yy)];     // (a boats' way in kept open)
+                                if (!hv && !boatV[V(xx, yy)] && (xx - x) * (xx - x) + (yy - y) * (yy - y) <= Half * Half) { hv = uint8_t(std::lround(level)); riverV[V(xx, yy)] = 0; }
+                            }
+                    }
+                    m.necks++;
+                }
             }
         }
         // ---- the shapes made fit to play: one land, banks eased, climbable, drawable ----
@@ -547,6 +634,30 @@ namespace wow::procmap
         std::vector<uint8_t> settleC(roadC.size(), 0);      // 1 a building's ground (grass, no trees), 2 paved
         std::vector<std::pair<double, double>> centres;     // the settlements' middles (cells), kept clear of woods
         std::vector<double> centreR;
+        // (mapgen=3, round 642) the railways' cells: within 4.5 cells of a line's middle (the bed the battle map grades
+        // is 3 each side, BattleMap::MadeRailBed), kept clear of buildings and woods
+        std::vector<uint8_t> railC;
+        // (mapgen=3, round 642) the sea: the wet cells joined to the map's edge (the docks', filled when first wanted)
+        std::vector<uint8_t> seaC;
+        if (q.version >= 3 && !q.rails.empty())
+        {
+            railC.assign(roadC.size(), 0);
+            constexpr double Reach = 4.5;
+            for (const auto& line : q.rails)
+                for (size_t i = 1; i < line.size(); i++)
+                {
+                    const double ax = line[i - 1].first / cellWorld, ay = line[i - 1].second / cellWorld;
+                    const double bx = line[i].first / cellWorld, by = line[i].second / cellWorld;
+                    const double len2 = (bx - ax) * (bx - ax) + (by - ay) * (by - ay);
+                    for (int y = std::max(0, int(std::min(ay, by) - Reach - 1)); y <= std::min(CH - 1, int(std::max(ay, by) + Reach + 1)); y++)
+                        for (int x = std::max(0, int(std::min(ax, bx) - Reach - 1)); x <= std::min(CW - 1, int(std::max(ax, bx) + Reach + 1)); x++)
+                        {
+                            const double px = x + 0.5, py = y + 0.5;
+                            const double t = len2 > 0 ? std::clamp(((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / len2, 0.0, 1.0) : 0.0;
+                            if (std::hypot(px - (ax + (bx - ax) * t), py - (ay + (by - ay) * t)) <= Reach) railC[C(x, y)] = 1;
+                        }
+                }
+        }
         if (q.version >= 2)
         {
             struct Placed { double x, y, r; int type; };
@@ -610,6 +721,7 @@ namespace wow::procmap
                         const double d = std::hypot(x + 0.5 - cx, y + 0.5 - cy);
                         if (d <= r + 0.5 && wetCell(x, y)) return false;
                         if (offRoad && d < r * 0.9 + 0.5 && roadC[C(x, y)]) return false;
+                        if (!railC.empty() && d <= r + 0.5 && railC[C(x, y)]) return false;     // (mapgen=3: off the railways)
                     }
                 if (nearKeep(cx, cy, r + 1)) return false;
                 return heightRange(cx, cy, r) <= maxRange;
@@ -801,6 +913,112 @@ namespace wow::procmap
                         break;
                     }
                 }
+                // (mapgen=3, round 642) a coastal town's docks (a village's half the time): on the sea's shore nearest its
+                // middle, cranes about three cells in from the water and 2.9 apart, a dockyard behind them, the quay
+                // paved and joined to the streets, the docks' sound (the originals', wowdump --mapgen-buildings: the
+                // cranes 3.0 cells from the water, 2.9 apart, on paving by a road; the dockyards 6 from it)
+                if (q.version >= 3 && q.coastal && style != Farm && (style == Town || Unit(Mix(z ^ 0xD0C5ull)) < 0.5))
+                {
+                    const int reach = int(R) + 20;
+                    if (seaC.empty())
+                    {
+                        seaC.assign(size_t(CW) * size_t(CH), 0);
+                        std::vector<std::pair<int, int>> open;
+                        for (int y = 0; y < CH; y++)
+                            for (int x = 0; x < CW; x++)
+                                if ((x == 0 || y == 0 || x == CW - 1 || y == CH - 1) && wetCell(x, y)) { seaC[C(x, y)] = 1; open.push_back({ x, y }); }
+                        for (size_t k = 0; k < open.size(); k++)
+                            for (const auto& [ox, oy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                            {
+                                const int ax = open[k].first + ox, ay = open[k].second + oy;
+                                if (ax < 0 || ay < 0 || ax >= CW || ay >= CH || seaC[C(ax, ay)] || !wetCell(ax, ay)) continue;
+                                seaC[C(ax, ay)] = 1;
+                                open.push_back({ ax, ay });
+                            }
+                    }
+                    double bestD = 1e18;
+                    int px0 = -1, py0 = -1;
+                    for (int y = std::max(1, sy - reach); y <= std::min(CH - 2, sy + reach); y++)
+                        for (int x = std::max(1, sx - reach); x <= std::min(CW - 2, sx + reach); x++)
+                        {
+                            if (wetCell(x, y) || (!railC.empty() && railC[C(x, y)])) continue;
+                            bool shore = false;
+                            for (const auto& [ox, oy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                                if (wetCell(x + ox, y + oy) && seaC[C(x + ox, y + oy)] && !riverV[V(x + ox, y + oy)] && !riverV[V(x + ox + 1, y + oy + 1)]) shore = true;
+                            if (!shore) continue;
+                            // one set of docks to a stretch of shore
+                            bool apart = true;
+                            for (const auto& [ox, oy] : m.docksAt) apart &= std::hypot(x - ox, y - oy) >= 30;
+                            if (!apart) continue;
+                            // open water, not a pond: a third of the cells within 10 of it wet
+                            int wetNear = 0, around = 0;
+                            for (int dy = -10; dy <= 10; dy += 2)
+                                for (int dx = -10; dx <= 10; dx += 2)
+                                    if (dx * dx + dy * dy <= 100) { around++; wetNear += (x + dx >= 0 && y + dy >= 0 && x + dx < CW && y + dy < CH && wetCell(x + dx, y + dy)) ? 1 : 0; }
+                            if (wetNear * 3 < around) continue;
+                            const double d = std::hypot(x - sx, y - sy);
+                            if (d <= reach && d < bestD) { bestD = d; px0 = x; py0 = y; }
+                        }
+                    if (px0 >= 0)
+                    {
+                        // inland: away from the water round it
+                        double nx = 0, ny = 0;
+                        for (int dy = -3; dy <= 3; dy++)
+                            for (int dx = -3; dx <= 3; dx++)
+                            {
+                                const int ax = px0 + dx, ay = py0 + dy;
+                                if (ax >= 0 && ay >= 0 && ax < CW && ay < CH && wetCell(ax, ay)) { nx -= dx; ny -= dy; }
+                            }
+                        const double nl = std::hypot(nx, ny);
+                        if (nl > 0.5)
+                        {
+                            nx /= nl; ny /= nl;
+                            const double tx = -ny, ty = nx, bx = px0 + 0.5, by = py0 + 0.5;
+                            const int want = 2 + int((z >> 20) % 2);
+                            int cranes = 0;
+                            double tLo = 0, tHi = 0;
+                            for (const int k : { 0, 1, -1, 2, -2 })
+                            {
+                                if (cranes >= want) break;
+                                const double cx = bx + nx * 3.2 + tx * k * 2.9, cy = by + ny * 3.2 + ty * k * 2.9;
+                                if (!fits(cx, cy, radiusOf(243), 0.6, 2.5, 40, true)) continue;
+                                put(243, cx, cy, radiusOf(243));
+                                cranes++;
+                                tLo = std::min(tLo, k * 2.9); tHi = std::max(tHi, k * 2.9);
+                            }
+                            bool yard = false;
+                            for (const double off : { 0.0, 4.0, -4.0, 8.0, -8.0 })
+                            {
+                                const double dx0 = bx + nx * 8.0 + tx * off, dy0 = by + ny * 8.0 + ty * off;
+                                if (!fits(dx0, dy0, radiusOf(246), 0.85, 2.5, 40, true)) continue;
+                                put(246, dx0, dy0, radiusOf(246));
+                                yard = true;
+                                tLo = std::min(tLo, off); tHi = std::max(tHi, off);
+                                std::vector<int> link;
+                                linkToRoads(int(dx0), int(dy0), link);
+                                fillRoadDist();
+                                break;
+                            }
+                            if (cranes || yard)
+                            {
+                                // the quay: from the water's edge to behind the yard, the cranes' and the yard's width
+                                for (int y = std::max(0, py0 - 16); y <= std::min(CH - 1, py0 + 16); y++)
+                                    for (int x = std::max(0, px0 - 16); x <= std::min(CW - 1, px0 + 16); x++)
+                                    {
+                                        const double ux = x + 0.5 - bx, uy = y + 0.5 - by, a = ux * nx + uy * ny, b = ux * tx + uy * ty;
+                                        if (a >= -0.5 && a <= (yard ? 10.5 : 5.0) && b >= tLo - 2.5 && b <= tHi + 2.5 && !wetCell(x, y)) settleC[C(x, y)] = 2;
+                                    }
+                                SceneryObject a;
+                                a.type = 692;
+                                a.x = int(std::lround((bx + nx * 4) * cellWorld));
+                                a.y = int(std::lround((by + ny * 4) * cellWorld));
+                                m.scenery.push_back(a);
+                                m.docks++;
+                                m.docksAt.push_back({ px0, py0 });
+                            }
+                        }
+                    }
+                }
                 if (style == Town)
                 {
                     // the lots paved; lamps along the streets about six cells apart; the town's sound
@@ -966,6 +1184,80 @@ namespace wow::procmap
                     }
             }
 
+            // ---- (mapgen=3, round 642) the railways over water: a railway bridge where the crossing is short and has
+            // a bank each side, else an embankment (the ground raised under the bed, as JoinLand's causeways are), so
+            // the track the battle map lays (BattleMap::LayMadeRails) never runs on the water ----
+            if (q.version >= 3)
+                for (const auto& line : q.rails)
+                {
+                    // the line's samples a quarter of a cell apart, each wet or dry: wet if the water reaches the bed's
+                    // middle anywhere across it (1.5 cells each side), so a bridge spans all the water under the track
+                    std::vector<std::pair<double, double>> pts, across;
+                    for (size_t i = 1; i < line.size(); i++)
+                    {
+                        const double ax = line[i - 1].first / cellWorld, ay = line[i - 1].second / cellWorld;
+                        const double bx = line[i].first / cellWorld, by = line[i].second / cellWorld;
+                        const double len = std::hypot(bx - ax, by - ay);
+                        const int n = std::max(1, int(len * 4));
+                        for (int k = (i == 1 ? 0 : 1); k <= n; k++)
+                        {
+                            pts.push_back({ ax + (bx - ax) * k / n, ay + (by - ay) * k / n });
+                            across.push_back({ len > 0 ? -(by - ay) / len : 0.0, len > 0 ? (bx - ax) / len : 1.0 });
+                        }
+                    }
+                    auto wetAt = [&](size_t k) {
+                        for (const double o : { 0.0, -0.75, 0.75, -1.5, 1.5 })
+                        {
+                            const int x = std::clamp(int(pts[k].first + across[k].first * o), 0, CW - 1);
+                            const int y = std::clamp(int(pts[k].second + across[k].second * o), 0, CH - 1);
+                            if (wetCell(x, y)) return true;
+                        }
+                        return false;
+                    };
+                    for (size_t i = 0; i < pts.size();)
+                    {
+                        if (!wetAt(i)) { i++; continue; }
+                        size_t j = i;
+                        while (j < pts.size() && wetAt(j)) j++;
+                        // the run i..j-1 is wet: its banks the samples either side
+                        const bool twoBanks = i > 0 && j < pts.size();
+                        const auto a = twoBanks ? pts[i - 1] : pts[i], b = twoBanks ? pts[j] : pts[j - 1];
+                        const double len = std::hypot(b.first - a.first, b.second - a.second);
+                        if (std::getenv("WOWENGINE_MAPGEN_DEBUG")) std::fprintf(stderr, "railway over water %.1f,%.1f to %.1f,%.1f (%s, %.1f cells)\n", a.first, a.second, b.first, b.second, twoBanks ? "two banks" : "an edge", len);
+                        if (twoBanks && len >= 1.5 && len <= 16)
+                        {
+                            // the ends half a cell up each bank, so the bridge's ends stand on the ground
+                            const double ux = (b.first - a.first) / std::max(len, 0.01), uy = (b.second - a.second) / std::max(len, 0.01);
+                            const double ex0 = a.first - ux * 0.5, ey0 = a.second - uy * 0.5, ex1 = b.first + ux * 0.5, ey1 = b.second + uy * 0.5;
+                            SceneryObject o;
+                            o.type = 447;
+                            o.extra[0] = int(std::lround(ex0 * cellWorld)); o.extra[1] = int(std::lround(ey0 * cellWorld));
+                            o.extra[2] = int(std::lround(ex1 * cellWorld)); o.extra[3] = int(std::lround(ey1 * cellWorld));
+                            o.x = (o.extra[0] + o.extra[2]) / 2;
+                            o.y = (o.extra[1] + o.extra[3]) / 2;
+                            m.scenery.push_back(o);
+                            m.railBridges++;
+                        }
+                        else
+                        {
+                            // an embankment: the bed's vertices raised, three each side, a boats' way in kept open
+                            for (size_t k = (i ? i - 1 : 0); k < std::min(pts.size(), j + 1); k++)
+                            {
+                                const int cx = int(std::lround(pts[k].first)), cy = int(std::lround(pts[k].second));
+                                for (int y = std::max(0, cy - 3); y <= std::min(H - 1, cy + 3); y++)
+                                    for (int x = std::max(0, cx - 3); x <= std::min(W - 1, cx + 3); x++)
+                                        if (!boatV[V(x, y)] && std::hypot(x - pts[k].first, y - pts[k].second) <= 3.2)
+                                        {
+                                            uint8_t& hv = L.heights[V(x, y)];
+                                            hv = std::max<uint8_t>(hv, 4);
+                                        }
+                            }
+                            m.embankments++;
+                        }
+                        i = j;
+                    }
+                }
+
             // ---- the ground under each building levelled, a little round it eased ----
             for (const Placed& p : placed)
             {
@@ -1081,6 +1373,7 @@ namespace wow::procmap
                         for (int dx = -2; dx <= 2 && !nearRoad; dx++) nearRoad = roadC[C(x + dx, y + dy)] != 0;
                     if (nearRoad) continue;
                     if (settleC[C(x, y)]) continue;
+                    if (!railC.empty() && railC[C(x, y)]) continue;     // (mapgen=3: the railways' cells)
                     bool inSettlement = false;
                     for (size_t c = 0; c < centres.size() && !inSettlement; c++)
                         inSettlement = std::hypot(centres[c].first - x, centres[c].second - y) < centreR[c] * 0.8 + 1;
