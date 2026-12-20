@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 648
+
+- **The owner: "Start phase 13"** (phase 13, editors and packaging). Settled:
+  - "Make this sector again" is a sub-seed per sector (`sectorseed=N:S`, S 1-999) mixed into that sector's own seed,
+    so the earth and the other sectors are untouched and the line still says everything (saves, replays, network);
+  - it's on the Skirmish menus' earth, where a double click already opens a sector's battle map: Alt and the wheel
+    over the sector, as Shift and Ctrl already step other choices there; the sector shows "#S". No new setting or row;
+  - only for procedural battle maps (`lands=5`): the remixed maps (1-4) have their own sector seeds and the plan's
+    item was for these;
+  - the battle map editor needed nothing: its ground and scenery edits are kept per save whatever made the map.
+
 ## Round 647
 
 - **The owner: "not bad at all, I found a building on the railway so that is something to watch for but yes continue!"** (phase 2's railways). Settled:

@@ -4033,6 +4033,13 @@ namespace wow
                         const Terrain src = Terrain::Load(*cls, *atm);
                         procmap::Request q;
                         q.seed = package::SectorSeed(landSeed, b.sector);
+                        // (round 648, phase 13: "Make this sector again") a sub-seed set for this sector (sectorseed=)
+                        if (!skirmishLand)
+                            if (const int sub = skirmish::SectorSubSeed(*playingEarth, b.sector))
+                            {
+                                q.seed = skirmish::WithSubSeed(q.seed, sub);
+                                SDL_Log("Multiverse: sector %d's map made again, sub-seed %d", b.sector, sub);
+                            }
                         q.width = src.width;
                         q.height = src.height;
                         if (src.header[9]) q.cell = int32_t(src.header[9]);
@@ -5469,7 +5476,7 @@ namespace wow
         if (!steps) return;
         if (auto c = EarthWheel(steps)) { Execute(*c); return; }    // (round 371: the earth editor's row under the mouse)
         if (auto* p = dynamic_cast<MapPreviewMenu*>(screen.get()))                                   // (round 563)
-            if (auto c = p->WheelAt(steps, (SDL_GetModState() & SDL_KMOD_SHIFT) != 0, (SDL_GetModState() & SDL_KMOD_CTRL) != 0)) { Execute(*c); return; }
+            if (auto c = p->WheelAt(steps, (SDL_GetModState() & SDL_KMOD_SHIFT) != 0, (SDL_GetModState() & SDL_KMOD_CTRL) != 0, (SDL_GetModState() & SDL_KMOD_ALT) != 0)) { Execute(*c); return; }
         if (WarMap* map = dynamic_cast<WarMap*>(screen.get()))
         {
             // (round 584) the deposits before the wheel, so a turn of it on one sector's kind is one undo

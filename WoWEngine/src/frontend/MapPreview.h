@@ -102,8 +102,19 @@ namespace wow
         static constexpr int CmdPreviewSet = 0x90C0;
         bool podsOn = false;            // ([Modern] "Pods on made earths", as the menu was made)
         static constexpr int BarEnd = 14;   // the bar's ends, in pixels, where the wheel steps a side's weapons
-        std::optional<Command> WheelAt(int steps, bool shift = false, bool ctrl = false) const
+        // (round 648, docs/PROCEDURAL-MAPS.md phase 13, "Make this sector again") Alt and the wheel over a sector of a
+        // made earth with procedural battle maps: its sub-seed stepped (sectorseed=; 0 its own seed, 1-999 another):
+        // CmdSectorSeed, param the sector times 1000 plus the new sub-seed
+        static constexpr int CmdSectorSeed = 0x90CB;
+        std::optional<Command> WheelAt(int steps, bool shift = false, bool ctrl = false, bool alt = false) const
         {
+            if (alt && on && shown && shown->get() && steps && settings.Multiverse() && settings.lands == skirmish::ProceduralLands)
+            {
+                const int sector = SectorAt(mouseX, mouseY);
+                if (sector < 1) return std::nullopt;
+                const int now = skirmish::SectorSubSeed(settings, sector);
+                return Command{ CmdSectorSeed, sector * 1000 + std::clamp(now + (steps > 0 ? 1 : -1), 0, 999) };
+            }
             if (!on || !dragHomes || !shown || !shown->get() || settings.kind == skirmish::Kind::Battle || !steps) return std::nullopt;
             const warmap::Geography& g = *shown->get();
             {
@@ -221,6 +232,16 @@ namespace wow
                         lab[size_t(y) * size_t(pw) + size_t(x)] = l >= 1 && l <= g->count ? l : 0;
                     }
                 labels = lab;
+                {
+                    // (round 648) each sector's middle, for its sub-seed's number
+                    std::vector<long long> sx(size_t(g->count) + 1, 0), sy(sx.size(), 0), n(sx.size(), 0);
+                    for (int y = 0; y < ph; y++)
+                        for (int x = 0; x < pw; x++)
+                            if (const int l = lab[size_t(y) * size_t(pw) + size_t(x)]; l > 0) { sx[size_t(l)] += x; sy[size_t(l)] += y; n[size_t(l)]++; }
+                    middles.assign(sx.size(), { -1, -1 });
+                    for (size_t l = 1; l < sx.size(); l++)
+                        if (n[l]) middles[l] = { int(sx[l] / n[l]), int(sy[l] / n[l]) };
+                }
                 picture.assign(lab.size(), 0);
                 const uint32_t colour[3] = { human, martian, none };
                 for (int y = 0; y < ph; y++)
@@ -272,6 +293,17 @@ namespace wow
             const int hw = pw * counts[0] / total, mw = pw * counts[1] / total;
             for (int y = top + ph + 4; y < top + ph + 12; y++)
                 for (int x = 0; x < pw; x++) put(left + x, y, x < hw ? human : x >= pw - mw ? martian : none);
+            // (round 648, phase 13) a procedural sector made again (sectorseed=): its sub-seed's number on it, "#S"
+            if (settings.Multiverse() && settings.lands == skirmish::ProceduralLands && !settings.sectorSeeds.empty())
+                for (const auto& [sector, sub] : skirmish::ParseSectorSeeds(settings.sectorSeeds))
+                    if (size_t(sector) < middles.size() && middles[size_t(sector)].first >= 0)
+                    {
+                        const auto [mx, my] = middles[size_t(sector)];
+                        const Rect at{ left + mx - 20, top + my - 6, 40, 12 };
+                        for (int y = at.y + 2; y < at.y + at.h - 1; y++)
+                            for (int x = at.x + 8; x < at.x + at.w - 8; x++) put(x, y, 0xFF101010u);
+                        canvas.DrawString(0x73, "#" + std::to_string(sub), at, TextCentreX | TextCentreY);
+                    }
             // (round 563) Swap homes, a button under the bar
             if (SwapShown())
             {
@@ -363,6 +395,7 @@ namespace wow
         mutable int pw = 0, ph = 0;
         mutable std::array<int, 3> counts{};
         mutable std::vector<int> labels;            // (round 563) each picture pixel's sector
+        mutable std::vector<std::pair<int, int>> middles;   // (round 648) each sector's middle on the picture (-1 none)
         mutable std::vector<double> firm;           // (round 563) each sector's hold, 0-1 (a war map's)
         using Picture = MapPreviewPicture;
         inline static Picture lastPicture;

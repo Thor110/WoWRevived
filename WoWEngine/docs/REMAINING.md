@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 648): make this sector again
+
+(Round 648, the owner: "Start phase 13".) Phase 13 begun: a procedural sector's map made again from a sub-seed (`sectorseed=`, Alt and
+the wheel over the sector on the menus' earth); the battle map editor's ground and scenery edits checked on procedural
+maps. Phase 13 left: dump as a mod and `--package` for WoW.exe with procedural maps; then 14 and 16.
+
 ## Now (round 647): the war map's railways on the battle maps; none built on
 
 (Round 647, the owner: "not bad at all, I found a building on the railway so that is something to watch for but yes continue!") Phase 2's railways: `warmap::EarthRailways` lays each between two neighbouring sectors'

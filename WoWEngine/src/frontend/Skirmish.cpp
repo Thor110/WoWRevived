@@ -182,6 +182,7 @@ namespace wow
         if (earth.kind == skirmish::Kind::Battle) { earth.kind = skirmish::Kind::WarMap; earth.sectors = 0; }
         earth.leans.clear();        // (round 563: who holds what isn't the earth's shape, so it isn't made again for them)
         earth.opening = 0;
+        earth.sectorSeeds.clear();     // (round 648: nor a sector's battle map made again)
         earthWanted = skirmish::Describe(earth);
         PumpEarthPreview();
         m->shown = &earthShown;
@@ -522,6 +523,22 @@ namespace wow
                 s.leans = skirmish::LeansText(leans);
                 SDL_Log("Skirmish: sector %d leaned %d%% (leans=%s)", sector, v, s.leans.c_str());
             }
+            KeepSkirmishChoices(s);
+            if (screen && screen->Id() == CmdSkirmishMore) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+            else ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);
+            return true;
+        }
+        case MapPreviewMenu::CmdSectorSeed:
+        {
+            // (round 648, docs/PROCEDURAL-MAPS.md phase 13: "Make this sector again" with a sub-seed) a procedural sector's
+            // battle map made from another sub-seed (sectorseed=); a double click on it then shows the new map
+            skirmish::Settings s = SkirmishChoices();
+            const int sector = command.param / 1000, sub = command.param % 1000;
+            if (!s.Multiverse() || s.lands != skirmish::ProceduralLands || sector < 1 || sector > skirmish::MaxSectors) return true;
+            std::map<int, int> subs = skirmish::ParseSectorSeeds(s.sectorSeeds);
+            if (sub > 0) subs[sector] = sub; else subs.erase(sector);
+            s.sectorSeeds = skirmish::SectorSeedsText(subs);
+            SDL_Log("Skirmish: sector %d's battle map sub-seed %d (sectorseed=%s)", sector, sub, s.sectorSeeds.c_str());
             KeepSkirmishChoices(s);
             if (screen && screen->Id() == CmdSkirmishMore) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
             else ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);

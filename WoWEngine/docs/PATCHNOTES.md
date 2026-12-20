@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-648 (round 648, v0.3.5 update 648)
+
+Phase 13 begun: make one sector's procedural battle map again (the owner: "Start phase 13").
+
+- **Make this sector again**: on the Skirmish menus' earth (a Multiverse earth with Battle maps: procedural), Alt and
+  the mouse wheel over a sector gives that sector another battle map; the sector shows its number (#1, #2 ...), and
+  rolling back to none gives it its own again. The earth stays as it is (its coast, rivers, roads, towns, land cover
+  and railways), and so does every other sector; only that sector's hills, fields, woods and the towns' streets are
+  made again. A double click on the sector opens the new map in the battle map editor, as before.
+- Kept in the seed line as `sectorseed=8:1,...` (sector:sub-seed, 1-999), so the game, its saves, replays and a network
+  match all make the same map. Lines without it play as before.
+- The battle map editor on procedural maps: its ground edits (`<save>.groundNN`) and placed scenery
+  (`<save>.sceneryNN`) are kept as on any map (checked; nothing changed).
+- Underneath: `skirmish::Settings::sectorSeeds`, `ParseSectorSeeds` / `SectorSeedsText` / `SectorSubSeed` /
+  `WithSubSeed`; `MapPreviewMenu::CmdSectorSeed`; `wowdump --mapgen-earth` takes `WOWENGINE_SECTORSEED=8:1`; a test.
+
 ## WoWEngine-update-647 (round 647, v0.3.5 update 647)
 
 The war map's railways are the battle maps' railways, and nothing is built on a railway any more (phase 2; the owner:

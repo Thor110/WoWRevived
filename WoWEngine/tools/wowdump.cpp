@@ -596,6 +596,9 @@ int main(int argc, char** argv)
                 const wow::Terrain t = wow::Terrain::Load(*cls, *atm);
                 wow::procmap::Request q;
                 q.seed = wow::package::SectorSeed(seed, sector);
+                // (round 648) WOWENGINE_SECTORSEED="7:15,...": those sectors made again with that sub-seed (sectorseed=)
+                if (const char* ss = std::getenv("WOWENGINE_SECTORSEED"))
+                    if (const auto subs = wow::skirmish::ParseSectorSeeds(ss); subs.count(sector)) q.seed = wow::skirmish::WithSubSeed(q.seed, subs.at(sector));
                 q.width = t.width;
                 q.height = t.height;
                 q.cell = int32_t(t.header[9]);
@@ -823,6 +826,9 @@ int main(int argc, char** argv)
                 const wow::Terrain t = wow::Terrain::Load(*cls, *atm);
                 wow::procmap::Request q;
                 q.seed = wow::package::SectorSeed(seed, sector);
+                // (round 648) WOWENGINE_SECTORSEED="7:15,...": those sectors made again with that sub-seed (sectorseed=)
+                if (const char* ss = std::getenv("WOWENGINE_SECTORSEED"))
+                    if (const auto subs = wow::skirmish::ParseSectorSeeds(ss); subs.count(sector)) q.seed = wow::skirmish::WithSubSeed(q.seed, subs.at(sector));
                 q.width = t.width;
                 q.height = t.height;
                 q.cell = int32_t(t.header[9]);

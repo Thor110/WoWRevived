@@ -316,6 +316,9 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   Round 647 (the owner: "not bad at all, I found a building on the railway so that is something to watch for but yes continue!"): phase 2's railways (`warmap::EarthRailways`), drawn on the war map and laid by the
   battle maps (`mapgen=8`); a railway laid over any battle map clears its bed of buildings and trees
   (`railways::ClearOfLines`). Phase 2 done. Next: 13, 14 and 16.
+  Round 648 (the owner: "Start phase 13"): phase 13's "Make this sector again" (`sectorseed=`, Alt and the wheel over a sector on
+  the menus' earth); the battle map editor on procedural maps checked. Next: procedural maps in dump as a mod and
+  `--package` (13), then 14 and 16.
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.

@@ -680,3 +680,31 @@ TEST("seed line: lands=5 with mapgen= and landmatch= (round 640)")
     auto old = wow::skirmish::Parse("v3 seed=ABCDEF kind=multiverse sectors=8 lands=4");
     CHECK(old && wow::skirmish::Describe(*old).find("mapgen") == std::string::npos);   // the lines before as they were
 }
+
+// (round 648, docs/PROCEDURAL-MAPS.md phase 13, "Make this sector again") sectorseed=: read, cleaned and written back in
+// the sectors' order, only on a made earth with procedural battle maps; a sector's sub-seed changes its map's seed and
+// no other's, and 0 leaves it as it was
+TEST("seed line: sectorseed= makes one procedural sector's map again (round 648)")
+{
+    auto m = wow::skirmish::Parse("v3 seed=ABCDEF kind=multiverse sectors=8 lands=5 sectorseed=7:15,3:2,99:4,5:0,6:1000");
+    CHECK(m.has_value());
+    if (!m) return;
+    CHECK_EQ(m->sectorSeeds, std::string("3:2,7:15"));
+    CHECK_EQ(wow::skirmish::SectorSubSeed(*m, 3), 2);
+    CHECK_EQ(wow::skirmish::SectorSubSeed(*m, 7), 15);
+    CHECK_EQ(wow::skirmish::SectorSubSeed(*m, 4), 0);
+    const std::string line = wow::skirmish::Describe(*m);
+    CHECK(line.find(" sectorseed=3:2,7:15") != std::string::npos);
+    auto back = wow::skirmish::Parse(line);
+    CHECK(back && back->sectorSeeds == m->sectorSeeds);
+    // not written on an earth whose battle maps aren't procedural
+    auto four = wow::skirmish::Parse("v3 seed=ABCDEF kind=multiverse sectors=8 lands=4 sectorseed=3:2");
+    CHECK(four && wow::skirmish::Describe(*four).find("sectorseed") == std::string::npos);
+    // the seeds: 0 as before, each sub-seed its own, the same every time
+    const uint64_t base = 0x123456789ABCDEFull;
+    CHECK_EQ(wow::skirmish::WithSubSeed(base, 0), base);
+    CHECK(wow::skirmish::WithSubSeed(base, 1) != base);
+    CHECK(wow::skirmish::WithSubSeed(base, 1) != wow::skirmish::WithSubSeed(base, 2));
+    CHECK_EQ(wow::skirmish::WithSubSeed(base, 2), wow::skirmish::WithSubSeed(base, 2));
+    CHECK_EQ(wow::skirmish::SectorSeedsText(wow::skirmish::ParseSectorSeeds("2:5,2:0")), std::string(""));
+}

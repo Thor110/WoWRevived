@@ -352,3 +352,4 @@ new lines go at the end.
 - Multiverse earths with procedural battle maps now have their own towns and roads on the war map, and each battle map lays those same roads and towns, so a road leaving one sector carries on into the next.
 - Multiverse earths with procedural battle maps now have their own fields, heath, rock and woods, tinted on the war map, and each battle map's ground and woods follow them.
 - Railways on Multiverse earths with procedural battle maps are now laid by the earth itself, town to town along the valleys; the war map draws them and every battle map lays the same line, so it runs on from map to map. No building or tree stands on a railway's track any more, on any battle map.
+- Don't like a sector's procedural battle map? Alt and the mouse wheel over it on the menu's earth makes it again (kept in the seed line as sectorseed=), leaving the rest of the earth as it was.

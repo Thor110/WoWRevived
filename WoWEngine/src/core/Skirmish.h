@@ -99,6 +99,10 @@ namespace wow::skirmish
         // mapgen= the generator's version the line was made with (procmap::Version; 0 not given: the current one)
         int landMatch = 1;
         int mapGen = 0;
+        // (round 648, docs/PROCEDURAL-MAPS.md phase 13: "Make this sector again" with a sub-seed) sectorseed=N:S,...: a
+        // procedural sector's battle map made from sub-seed S (1-999) of its own seed, so one sector's map can be made
+        // again without touching the earth or the other sectors; empty (the default) every sector its own seed
+        std::string sectorSeeds;
         // (round 611, TASKLIST A6f, the owner: "generated railways will become a part of the seed") (war map, a made earth)
         // rails=N: N percent of the links between two land sectors carry a railway (railways::Linked), laid on both
         // sectors' battle maps toward each other; 0 (the default) none, so every line plays as it did
@@ -160,6 +164,13 @@ namespace wow::skirmish
     // kept) and written back in the sectors' order
     std::map<int, int> ParseLeans(const std::string& text);
     std::string LeansText(const std::map<int, int>& leans);
+    // (round 648) sectorseed= read ("4:2,7:15": each sector 1-MaxSectors, its sub-seed 1-999; 0 or out of range left
+    // out, the last of a sector kept) and written back in the sectors' order; a sector's sub-seed (0 none), and the
+    // seed its procedural map is made from: the sector's own seed as before with 0, else a new one mixed from both
+    std::map<int, int> ParseSectorSeeds(const std::string& text);
+    std::string SectorSeedsText(const std::map<int, int>& seeds);
+    int SectorSubSeed(const Settings& s, int sector);
+    uint64_t WithSubSeed(uint64_t sectorSeed, int sub);
 
     // The seed's stream for one setting: splitmix64 over the seed and the name's FNV-1a hash
     class Stream
