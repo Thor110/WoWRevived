@@ -2,6 +2,10 @@
 #include "core/Archive.h"
 #include "core/Ffuh.h"
 #include "core/Scenery.h"
+#include "core/AiTable.h"
+#include "core/Deployment.h"
+#include "core/Skirmish.h"
+#include "core/Sprite.h"
 
 #include <algorithm>
 #include <array>
@@ -194,10 +198,56 @@ namespace wow::package
         }
     }
 
+    procmap::Request ProceduralRequest(uint64_t earthSeed, int sector, const Terrain& src, bool landlocked, const Procedural& p)
+    {
+        procmap::Request q;
+        q.seed = SectorSeed(earthSeed, sector);
+        if (!p.sectorSeeds.empty())
+        {
+            const std::map<int, int> subs = skirmish::ParseSectorSeeds(p.sectorSeeds);
+            if (auto it = subs.find(sector); it != subs.end()) q.seed = skirmish::WithSubSeed(q.seed, it->second);
+        }
+        q.width = src.width;
+        q.height = src.height;
+        if (src.header[9]) q.cell = int32_t(src.header[9]);
+        if (src.header[10]) q.rowStep = int32_t(src.header[10]);
+        if (src.header[11]) q.heightScale = int32_t(src.header[11]);
+        q.coastal = !landlocked;
+        if (p.version) q.version = std::clamp(p.version, 1, procmap::Version);
+        // the ways in: the original's entry points (FrontEnd's, where no war map earth gives them), then the sites
+        for (int previous = 1; previous <= 99; previous++)
+            for (int moveClass : { 0, 5 })
+            {
+                int x = 0, y = 0;
+                deploy::EntryPoint(previous, sector, moveClass, x, y);
+                if (!x && !y) continue;
+                if (moveClass == 5) { if (q.coastal) q.boatEntries.push_back({ x, y }); }
+                else { q.keepDry.push_back({ x, y, 6 }); q.roadEnds.push_back({ x, y }); }
+            }
+        if (!p.aiOjd.empty())
+        {
+            AiTable table;
+            try { table = AiTable::Load(p.aiOjd); } catch (const std::exception&) {}
+            for (int f = 0; f < 2; f++)
+            {
+                auto it = table.rules[f].find(sector);
+                if (it == table.rules[f].end()) continue;
+                for (const AiRule& r : it->second)
+                {
+                    const int x = int16_t(r.words[0]), y = int16_t(r.words[1]), type = int16_t(r.words[2]);
+                    q.keepDry.push_back({ x, y, 4 });
+                    q.sites.push_back({ x, y, type });
+                }
+                if (!it->second.empty()) q.roadEnds.push_back({ int(int16_t(it->second.front().words[0])), int(int16_t(it->second.front().words[1])) });
+            }
+        }
+        return q;
+    }
+
     Result PackMaps(const std::vector<std::pair<std::string, std::vector<uint8_t>>>& entries, uint64_t earthSeed,
                     const std::function<std::string(int)>& mapOf, const std::function<bool(int)>& landlocked,
                     const std::function<std::optional<std::vector<uint8_t>>(int)>& scenery,
-                    const std::function<void(int)>& progress)
+                    const std::function<void(int)>& progress, const Procedural* procedural)
     {
         Result r;
         std::map<std::string, size_t> at;
@@ -226,6 +276,34 @@ namespace wow::package
             try
             {
                 const Terrain src = Terrain::Load(ffuh::Decompress(*cls), ffuh::Decompress(*atm));
+                if (procedural)
+                {
+                    // (round 649) the map made wholly from the seed, its own scenery and mini-maps
+                    procmap::Made pm = procmap::Make(ProceduralRequest(earthSeed, sector, src, landlocked(sector), *procedural));
+                    if (pm.cls.empty()) throw std::runtime_error("nothing made");
+                    const Terrain made = Terrain::Load(pm.cls, pm.atm);
+                    for (const std::string& b : BeyondTheOriginal(made, src))
+                    {
+                        std::snprintf(note, sizeof note, "sector %d: %s", sector, b.c_str());
+                        r.notes.push_back(note);
+                    }
+                    char mini[32];
+                    for (const char* side : { "HMIN", "MMIN" })
+                    {
+                        std::snprintf(mini, sizeof mini, "%s%02d.SPR", side, sector);
+                        if (const std::vector<uint8_t>* spr = find(mini))
+                        {
+                            const IndexedImage original = Sprite(ffuh::Decompress(*spr)).Decode();
+                            replaced[mini] = EncodeSprite(procmap::MiniMap(pm.land, src, original));
+                        }
+                    }
+                    r.scenery[sector] = WriteScenery(pm.scenery);
+                    replaced[base + ".CLS"] = std::move(pm.cls);
+                    replaced[base + ".ATM"] = std::move(pm.atm);
+                    r.sectors++;
+                    if (progress) progress(sector);
+                    continue;
+                }
                 // (round 536) the scenery first, so the made land keeps the original's ground round its built places
                 std::optional<std::vector<uint8_t>> nsb = scenery ? scenery(sector) : std::nullopt;
                 std::vector<SceneryObject> list;

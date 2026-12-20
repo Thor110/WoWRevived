@@ -2595,7 +2595,17 @@ namespace wow
             earthStatus = enginetext::FillText(res.String(enginetext::EePacking), "1");
             earthWarn = false;
             const std::string line = skirmish::Describe(s);
-            auto work = [job, s, line, from = *mapsFile, maps, nsb, out] {
+            // (round 649, docs/PROCEDURAL-MAPS.md phase 13) an earth with procedural battle maps packs procedural maps:
+            // the line's generator and sub-seeds, the bases' sites from AI.ojd
+            std::optional<package::Procedural> procedural;
+            if (s.lands == skirmish::ProceduralLands)
+            {
+                procedural.emplace();
+                procedural->version = s.mapGen;
+                procedural->sectorSeeds = s.sectorSeeds;
+                if (auto ai = files.Resolve("AI.ojd")) procedural->aiOjd = ReadFileBytes(*ai);
+            }
+            auto work = [job, s, line, from = *mapsFile, maps, nsb, out, procedural] {
                 std::string failed;
                 std::vector<std::string> notes;
                 try
@@ -2611,7 +2621,8 @@ namespace wow
                             if (it == nsb.end()) return std::nullopt;
                             return ReadFileBytes(it->second);
                         },
-                        [&](int sector) { std::lock_guard<std::mutex> guard(job->lock); job->sector = sector; });
+                        [&](int sector) { std::lock_guard<std::mutex> guard(job->lock); job->sector = sector; },
+                        procedural ? &*procedural : nullptr);
                     std::error_code ec;
                     fs::create_directories(out / "MAPS", ec);
                     fs::create_directories(out / "DAT", ec);
@@ -2633,6 +2644,10 @@ namespace wow
                               "the new water. To play them in the original game (or WoWRevived): keep a copy of the game's MAPS and DAT\r\n"
                               "folders, then copy these over them. The original reads its maps only from MAPS.WoW, so the whole archive\r\n"
                               "goes. The war map is the original's: its sectors and their shapes are in WoW.exe (ENGINE_LIMITS.md).\r\n";
+                    if (procedural)
+                        readme << "\r\nThe battle maps are procedural (lands=5): each made wholly from the seed, its hills, water, fields,\r\n"
+                                  "woods, roads, towns and scenery its own; the entry points and the bases' sites are the original's.\r\n"
+                                  "DAT\\<sector>.nsb is each map's own scenery.\r\n";
                     for (const std::string& n : r.notes) readme << "\r\nBeyond the original: " << n;
                     notes = r.notes;
                 }

@@ -1426,7 +1426,17 @@ int main(int argc, char** argv)
         if (first == "--package" && argc == 5)
         {
             uint64_t seed = 0;
-            if (auto line = wow::skirmish::Parse(argv[2])) seed = line->seed;
+            std::optional<wow::package::Procedural> procedural;     // (round 649: a lands=5 line packs procedural maps)
+            if (auto line = wow::skirmish::Parse(argv[2]))
+            {
+                seed = line->seed;
+                if (line->lands == wow::skirmish::ProceduralLands)
+                {
+                    procedural.emplace();
+                    procedural->version = line->mapGen;
+                    procedural->sectorSeeds = line->sectorSeeds;
+                }
+            }
             else if (auto code = wow::skirmish::ParseCode(argv[2])) seed = *code;
             else { std::fprintf(stderr, "not a settings line or seed code: %s\n", argv[2]); return 1; }
             const fs::path game = argv[3];
@@ -1444,6 +1454,12 @@ int main(int argc, char** argv)
             std::ifstream objIn(*obj, std::ios::binary);
             const std::vector<uint8_t> objBytes((std::istreambuf_iterator<char>(objIn)), {});
             const auto sectorMaps = wow::ObjOjd::LoadSectorMaps(objBytes);
+            if (procedural)
+                if (auto ai = findCi(game, "AI.ojd"))
+                {
+                    std::ifstream aiIn(*ai, std::ios::binary);
+                    procedural->aiOjd.assign(std::istreambuf_iterator<char>(aiIn), {});
+                }
             wow::Archive a(*mapsFile);
             std::vector<std::pair<std::string, std::vector<uint8_t>>> entries;
             for (size_t i = 0; i < a.Entries().size(); i++) entries.emplace_back(a.Entries()[i].name, a.Read(i, true));
@@ -1457,7 +1473,7 @@ int main(int argc, char** argv)
                     std::ifstream in(*nsb, std::ios::binary);
                     return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {});
                 },
-                [](int sector) { std::printf("sector %d\r", sector); std::fflush(stdout); });
+                [](int sector) { std::printf("sector %d\r", sector); std::fflush(stdout); }, procedural ? &*procedural : nullptr);
             // the package: <out>\MAPS\MAPS.WoW and <out>\DAT\<sector>.nsb, laid out as the game folder is
             const fs::path outDir = argv[4];
             std::error_code ec;

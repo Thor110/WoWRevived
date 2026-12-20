@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 649): procedural maps for WoW.exe; phase 13 done
+
+(Round 649, the owner: "Finish phase 13".) Pack for the original game and `wowdump --package` make procedural maps from a
+`lands=5` line (each sector's own scenery and mini-maps, within the original's limits). Phase 13 done. Left: 14 (speed,
+threads, caching) and 16 (the default switch, the owner's).
+
 ## Now (round 648): make this sector again
 
 (Round 648, the owner: "Start phase 13".) Phase 13 begun: a procedural sector's map made again from a sub-seed (`sectorseed=`, Alt and

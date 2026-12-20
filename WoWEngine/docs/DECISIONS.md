@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 649
+
+- **The owner: "Finish phase 13"** (phase 13, editors and packaging). Settled:
+  - the pack for WoW.exe (the earth editor's Pack for the original game, `wowdump --package`) makes procedural maps
+    when the line says `lands=5`, as the game would: the line's generator (`mapgen=`) and sub-seeds (`sectorseed=`);
+    other lines pack the remixed maps as before, so nothing changes unless the line asks;
+  - each map keeps the original sector's size (WoW.exe's map grid and its entry points are the original's), its ways
+    in from the original's entry points, and the computer player's base sites from the game's own AI.ojd;
+  - its scenery is the made map's own (every sector gets a `dat\N.nsb`), as the original's would stand in the new
+    water and fields;
+  - the limits are checked as for the remixed pack (`BeyondTheOriginal`): a full pack made none, 146 MB of MAPS.WoW
+    against the original's 116 MB and the remixed 137 MB (no size limit found);
+  - dump as a mod needed nothing: the seed line it writes already carries `lands=5`, `mapgen=` and `sectorseed=`.
+
 ## Round 648
 
 - **The owner: "Start phase 13"** (phase 13, editors and packaging). Settled:

@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 649) The earth editor on a Multiverse earth with Battle maps: procedural: Pack for the original game; the
+  folder has MAPS.WoW and DAT\1.nsb ... DAT\30.nsb; copied over a WoW.exe install, a campaign's battle maps are the
+  procedural ones (hills, fields, villages), the mini-maps match them, units come in at the edges as before and the
+  computer builds its base. `wowdump --package "<lands=5 line>" <game> <out>`: 30 maps, no notes.
 - [ ] (round 648) The Skirmish menu, a Multiverse earth with Battle maps: procedural: Alt and the wheel over a sector of
   the earth beside the menu shows #1, #2 ... on it (back down to none); the seed line (Dump seed) has sectorseed=;
   double-click the sector: its battle map differs from before in its hills, fields and woods, the war map's roads,
@@ -137,7 +141,7 @@ fixed. "Mouse only" marks what has no key yet.
   as it was. The game in a read-only folder: the war map says the game couldn't be saved, with the folder.
 - [ ] (round 636) The v0.3.5 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "# WoW Engine v0.3.5" and
   "What's new since v0.3.4"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and
-  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 648)" (or later).
+  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 649)" (or later).
 - [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
   research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
   skirmish against the build before).

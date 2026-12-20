@@ -342,6 +342,79 @@ TEST("minimaps: larger ones swapped into the archive and back, byte for byte")
     fs::remove_all(dir);
 }
 
+#include "core/Package.h"
+#include "core/Skirmish.h"
+// (round 649, docs/PROCEDURAL-MAPS.md phase 13) Pack for the original game with a lands=5 line: each sector's map
+// made from the seed (the sector's sub-seed, the line's generator), the original's size and ways in, and written back
+// into MAPS.WoW with its own scenery list
+TEST("package: procedural maps packed for the original game (round 649)")
+{
+    wow::landmaker::Land land = wow::landmaker::MakeLand(0x649ull, 61, 61, 0);
+    wow::landmaker::Ground ground;
+    ground.width = ground.height = 1200;
+    ground.texels.assign(size_t(1200) * 1200, 40);
+    ground.water.assign(ground.texels.size(), 0);
+    const auto cls = wow::landmaker::WriteCls(land, ground, 7, 1);
+    const auto atm = wow::landmaker::WriteAtm(land);
+    const wow::Terrain src = wow::Terrain::Load(cls, atm);
+    const uint64_t earth = 0xE649ull;
+    wow::package::Procedural p;
+    // the request: the original's size and cell, the sector's seed, the coast as the war map's, its ways in
+    wow::procmap::Request q = wow::package::ProceduralRequest(earth, 3, src, false, p);
+    CHECK_EQ(q.width, 61);
+    CHECK_EQ(q.height, 61);
+    CHECK_EQ(q.cell, int32_t(src.header[9]));
+    CHECK_EQ(q.seed, wow::package::SectorSeed(earth, 3));
+    CHECK(q.coastal);
+    CHECK_EQ(q.version, wow::procmap::Version);
+    CHECK(q.sites.empty());                                 // no AI.ojd, no sites
+    CHECK(!wow::package::ProceduralRequest(earth, 3, src, true, p).coastal);
+    CHECK(wow::package::ProceduralRequest(earth, 3, src, true, p).boatEntries.empty());
+    // mapgen= clamped to the generators there are; sectorseed= changes only its own sector's seed
+    p.version = 99;
+    CHECK_EQ(wow::package::ProceduralRequest(earth, 3, src, false, p).version, wow::procmap::Version);
+    p.version = 1;
+    CHECK_EQ(wow::package::ProceduralRequest(earth, 3, src, false, p).version, 1);
+    p.version = 0;
+    p.sectorSeeds = "3:2";
+    CHECK_EQ(wow::package::ProceduralRequest(earth, 3, src, false, p).seed, wow::skirmish::WithSubSeed(wow::package::SectorSeed(earth, 3), 2));
+    CHECK_EQ(wow::package::ProceduralRequest(earth, 4, src, false, p).seed, wow::package::SectorSeed(earth, 4));
+    // a broken AI.ojd keeps no sites and doesn't stop the pack
+    p.aiOjd = { 1, 2, 3 };
+    CHECK(wow::package::ProceduralRequest(earth, 3, src, false, p).sites.empty());
+    p.aiOjd.clear();
+    p.sectorSeeds.clear();
+    // the pack: every sector on the one map (made once, the first's), packed again; the same both times
+    std::vector<std::pair<std::string, std::vector<uint8_t>>> entries{
+        { "LAND01.CLS", wow::ffuh::Compress(cls) }, { "LAND01.ATM", wow::ffuh::Compress(atm) }, { "OTHER.BIN", { 1, 2, 3 } } };
+    auto pack = [&] {
+        return wow::package::PackMaps(entries, earth, [](int) { return std::string("maps\\land01.cls"); },
+                                      [](int) { return false; }, {}, {}, &p);
+    };
+    const wow::package::Result a = pack(), b = pack();
+    CHECK_EQ(a.sectors, 1);
+    CHECK(a.notes.empty());
+    CHECK(a.maps == b.maps);
+    CHECK_EQ(a.scenery.size(), size_t(1));
+    CHECK(a.scenery.count(1));
+    // MAPS.WoW holds the map made from sector 1's seed
+    const wow::procmap::Made made = wow::procmap::Make(wow::package::ProceduralRequest(earth, 1, src, false, p));
+    namespace fs = std::filesystem;
+    const fs::path file = fs::temp_directory_path() / "wowtests-procpack.wow";
+    {
+        std::ofstream out(file, std::ios::binary);
+        out.write(reinterpret_cast<const char*>(a.maps.data()), std::streamsize(a.maps.size()));
+    }
+    {
+        wow::Archive arc(file);
+        CHECK(wow::ffuh::Decompress(arc.Read(0, true)) == made.cls);
+        CHECK(wow::ffuh::Decompress(arc.Read(1, true)) == made.atm);
+        CHECK(made.cls != cls);
+    }
+    fs::remove(file);
+    CHECK(a.scenery.at(1) == wow::WriteScenery(made.scenery));
+}
+
 // (round 619, core/MapRepairs.h) a map's own patches repainted in place: the texels asked for changed where they're
 // drawn, everything else in the file as it was, and a second pass that changes nothing changes no byte
 TEST("landmaker: RepaintCls changes the texels asked for and nothing else")

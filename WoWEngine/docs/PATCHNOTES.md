@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-649 (round 649, v0.3.5 update 649)
+
+Phase 13 finished: procedural battle maps packed for the original game (the owner: "Finish phase 13").
+
+- **Pack for the original game** (the earth editor) with Battle maps: procedural (`lands=5`) now makes each of the 30
+  sectors' battle maps from the seed line, as WoW Engine does: the line's generator (`mapgen=`) and remade sectors
+  (`sectorseed=`), the original sector's size, its ways in kept dry and joined by roads, the computer player's base
+  sites (from the game's AI.ojd) kept level and clear. Each sector gets its own scenery (`DAT\N.nsb`) and both sides'
+  mini-maps. Other lines pack the remixed maps as before.
+- `wowdump --package "<a lands=5 line>" <game> <out>` does the same from the command line. A full pack: 30 maps in
+  about two and a half minutes, MAPS.WoW 146 MB (the original's 116 MB, the remixed pack's 137 MB), nothing past
+  the original's limits.
+- Dump earth as a mod already carries the procedural maps in its seed line (`lands=5`, `mapgen=`, `sectorseed=`).
+- Underneath: `package::Procedural`, `package::ProceduralRequest`, `PackMaps`' new last argument; a test.
+
 ## WoWEngine-update-648 (round 648, v0.3.5 update 648)
 
 Phase 13 begun: make one sector's procedural battle map again (the owner: "Start phase 13").

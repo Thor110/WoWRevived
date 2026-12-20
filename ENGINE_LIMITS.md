@@ -128,7 +128,8 @@ before the archive's in any case.
 
 The file holds no map size: its objects are placed in the map's world units, so a scenery file goes with the map
 of its sector. WoW Engine's pack for the original keeps a sector's scenery but drops its bridges and anything
-standing where the made map has water (`package::KeepScenery`).
+standing where the made map has water (`package::KeepScenery`). With a `lands=5` line (round 649) each sector's scenery is
+the procedural map's own, bridges included in the six dwords above; a full pack wrote 8-13 KB a sector.
 
 ---
 
@@ -143,7 +144,8 @@ standing where the made map has water (`package::KeepScenery`).
 
 So a Multiverse earth's shape (any number of sectors, its own borders) can't go to the original without patching
 WoW.exe; its 30 battle maps can, each made on its sector's own map's size (the earth editor's Pack for the original
-game, or `wowdump --package`).
+game, or `wowdump --package`): remixed from the original's, or (round 649, a `lands=5` line) made wholly from the
+seed, both checked against the limits above.
 
 ---
 

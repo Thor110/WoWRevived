@@ -319,6 +319,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   Round 648 (the owner: "Start phase 13"): phase 13's "Make this sector again" (`sectorseed=`, Alt and the wheel over a sector on
   the menus' earth); the battle map editor on procedural maps checked. Next: procedural maps in dump as a mod and
   `--package` (13), then 14 and 16.
+  Round 649 (the owner: "Finish phase 13"): procedural maps packed for WoW.exe (Pack for the original game,
+  `wowdump --package` with a `lands=5` line). Phase 13 done. Next: 14, then 16 (the owner's).
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.

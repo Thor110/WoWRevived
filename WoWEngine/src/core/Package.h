@@ -4,6 +4,7 @@
 // reads: docs/MODERN.md "Loose map files"), with the side's mini-maps made to match. Everything else in MAPS.WoW is
 // copied as it was. The war map's shape can't go: its tables are in WoW.exe (ENGINE_LIMITS.md "War map").
 #pragma once
+#include "core/ProcMap.h"
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -55,10 +56,24 @@ namespace wow::package
     // sector's map file (OBJ.ojd's, "land04.cls"); `landlocked` whether the original's sector has no coast.
     // `scenery` gives a sector's dat\<sector>.nsb (if any): it comes back without its bridges and without what
     // stands in the made map's water. `progress` (if given) is told each sector as it's done.
+    // (round 649, docs/PROCEDURAL-MAPS.md phase 13) with `procedural`, each sector's map made wholly from the seed
+    // (procmap::Make, as a lands=5 line's battles are on an earth with no war map earth under them): the original's
+    // size, its entry points kept dry and joined by roads, both sides' bases' sites (AI.ojd's lists for the sector)
+    // kept level and clear; the line's generator (mapgen=, 0 the current one) and sub-seeds (sectorseed=). Its scenery
+    // is the made map's own (dat\<sector>.nsb written for every sector made)
+    struct Procedural
+    {
+        int version = 0;
+        std::string sectorSeeds;
+        std::vector<uint8_t> aiOjd;             // AI.ojd's bytes (empty: no sites kept)
+    };
     Result PackMaps(const std::vector<std::pair<std::string, std::vector<uint8_t>>>& entries, uint64_t earthSeed,
                     const std::function<std::string(int)>& mapOf, const std::function<bool(int)>& landlocked,
                     const std::function<std::optional<std::vector<uint8_t>>(int)>& scenery = {},
-                    const std::function<void(int)>& progress = {});
+                    const std::function<void(int)>& progress = {}, const Procedural* procedural = nullptr);
+    // (round 649) the procedural map's request for one of the original's sectors, as PackMaps makes it (also for the
+    // tests): src the original sector's map
+    procmap::Request ProceduralRequest(uint64_t earthSeed, int sector, const Terrain& src, bool landlocked, const Procedural& p);
     // the scenery kept on a made map (round 534: landmaker::KeepScenery's rule; before, everything not on water but the bridges)
     std::vector<uint8_t> KeepScenery(std::span<const uint8_t> nsb, const landmaker::Land& land);
 }
