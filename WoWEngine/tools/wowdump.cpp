@@ -824,6 +824,7 @@ int main(int argc, char** argv)
             if (!g) return 1;
             int inside = 0, all = 0;
             std::array<int, N> outside{};
+            std::vector<std::pair<int, wow::procmap::MatchMeasure>> matches;     // (round 651)
             for (int sector = 1; sector <= g->count; sector++)
             {
                 char base[16];
@@ -926,6 +927,8 @@ int main(int argc, char** argv)
                     }
                     std::printf("(%s: %d x %d)\n", nm, made.land.width, made.land.height);
                 }
+                // (round 651, phase 16) the match measure against its frame of the war map
+                if (!q.frame.Empty()) matches.push_back({ sector, wow::procmap::MatchFrame(q.frame, made.land) });
                 const auto mv = wow::procmap::MeasureMap(made.land, made.scenery);
                 std::array<double, N> v{};
                 std::copy(mv.begin(), mv.end(), v.begin());
@@ -952,6 +955,32 @@ int main(int argc, char** argv)
                     std::printf(" %13.1f%c", x, ok ? ' ' : '!');
                 }
                 std::printf("\n");
+            }
+            // (round 651, phase 16) the match measure: each map against its war map frame, then all of them together
+            if (!matches.empty())
+            {
+                double landSum = 0, coastSum = 0, reliefSum = 0;
+                int rivers = 0, riversMet = 0, roads = 0, roadsMet = 0, coasts = 0, oneSided = 0;
+                for (const auto& [sector, mm] : matches)
+                {
+                    char coast[32];
+                    if (mm.coastDistance < 0) std::snprintf(coast, sizeof coast, "on one only");
+                    else std::snprintf(coast, sizeof coast, "%.2f px", mm.coastDistance);
+                    std::printf("match%02d    land %.1f%%, coast %s, relief %.2f, rivers %d of %d, roads %d of %d\n", sector, mm.landAgree,
+                                coast, mm.relief, mm.riverMet, mm.riverEdges, mm.roadMet, mm.roadEdges);
+                    landSum += mm.landAgree;
+                    if (mm.coastDistance < 0) oneSided++;
+                    else if (mm.coastDistance > 0) { coastSum += mm.coastDistance; coasts++; }
+                    reliefSum += mm.relief;
+                    rivers += mm.riverEdges;
+                    riversMet += mm.riverMet;
+                    roads += mm.roadEdges;
+                    roadsMet += mm.roadMet;
+                }
+                const double n = double(matches.size());
+                std::printf("match~     land %.1f%%, coast %.2f px (%d with a coast on both, %d on one only), relief %.2f, rivers %d of %d, "
+                            "roads %d of %d (%zu maps)\n", landSum / n, coasts ? coastSum / coasts : 0.0, coasts, oneSided,
+                            reliefSum / n, riversMet, rivers, roadsMet, roads, matches.size());
             }
             // the means, the originals' and the made maps', side by side
             (void)madeCount;

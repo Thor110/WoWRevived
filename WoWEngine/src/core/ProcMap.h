@@ -156,6 +156,25 @@ namespace wow::procmap
     // (phase 12) its mini-map: each pixel the colour the original's own mini-map (`mini`, of `original`) shows its
     // cell's class in most, so the made map's water, fields, roads and rock show on it as the originals' do
     IndexedImage MiniMap(const landmaker::Land& land, const Terrain& original, const IndexedImage& mini);
+    // (round 651, docs/PROCEDURAL-MAPS.md phase 1's "match measure", for phase 16) how well a battle map made matching
+    // the war map (landmatch=1) matches its frame, the map shrunk to the frame's pixels (a pixel's cells: water where
+    // most are classes 1-3):
+    //   landAgree     % of the frame's pixels land or sea on both;
+    //   coastDistance the coastlines' mean distance in war map pixels (the map's water opened by three cells first, so
+    //                 its rivers and ponds aren't coasts; each one's coast pixels to the other's nearest,
+    //                 both ways); 0 where neither has a coast, -1 where only one has (a
+    //                 small coast's few pixels lost in the shrinking, or a cape the map left out), kept out of means;
+    //   relief        the correlation of the frame's relief and the map's mean height over the pixels land on both
+    //                 (-1 to 1; 0 where under 8 such pixels or either is flat);
+    //   riverEdges / riverMet  the frame's rivers leaving it (a river pixel on its edge) and those with water on the
+    //                 map's edge within two pixels' cells of the place;
+    //   roadEdges / roadMet    the same for the frame's roads crossing its edge, with road (class 10) on the map
+    struct MatchMeasure
+    {
+        double landAgree = 0, coastDistance = 0, relief = 0;
+        int riverEdges = 0, riverMet = 0, roadEdges = 0, roadMet = 0;
+    };
+    MatchMeasure MatchFrame(const Frame& frame, const landmaker::Land& land);
     // the classes' shares of a land's cells (percent), for the checks
     std::array<double, 16> ClassShares(const landmaker::Land& land);
 

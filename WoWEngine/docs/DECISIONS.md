@@ -5,6 +5,35 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 651
+
+- **The owner: "Prepare phase 16"** (making procedural maps the default). Settled:
+  - prepared and measured, not switched: the default (`lands=5 landmatch=1` on the Multiverse menus) is the owner's
+    call once the gates are seen, so the menus still default to `lands=4`;
+  - the gates as the plan lists them, each measured: the survey on five earths (0x4F2A91C3, 0x13572468, 0x9E3779B9,
+    0x2468ACE0, 0xC0FFEE11) x 30 sectors: every measure but the sites within the 30 originals' range (1,500 of
+    1,500), the sites 92-94% usable where the originals' are 77% (the check asks 100%, so it marks them);
+  - the match measure, new (`procmap::MatchFrame`, in `--mapgen-check`): each map shrunk to its war map frame's
+    pixels, land against land; five earths: 88.5-92.2% of pixels agree (69-99% a map), the coastlines 27-59 px apart
+    on the average, relief correlated 0.69-0.81, 87% of the rivers leaving a frame met by water on the map's edge and
+    all but three of 1,711 roads by road;
+  - the map's water is "opened" by three cells before its coast is traced (a frame pixel is smaller than a cell, so
+    every river and pond on the map had counted as a coast); a map whose frame has no coast but the map has (or the
+    other way) is counted apart, not given a made-up distance;
+  - the arena: 36 battles, both sides the computer, 6,000 ticks, the same seeds on procedural (`lands=5`) and
+    original maps: 14 decided against 17, the same result on 29 seeds and the same side ahead on 34. Undecided
+    battles that end with a few units stranded at an edge happen on the originals too (8ZWT: one at the top edge on
+    both), so it's the battle AI's, not the maps'; the arena's table had missed battles that ended with a side at
+    three units or fewer (fixed);
+  - determinism on three platforms: the pinned hash test (`procmap: every generator's maps the same bits
+    everywhere`) runs on Windows, macOS and Linux when the owner pushes; here it passes on Linux (gcc and clang);
+  - the gallery: a dozen sectors painted as the game draws them, each original beside the procedural map of an
+    earth's same sector, for the owner's eye; what it shows: the procedural maps have no big field patchwork nor tall
+    crags as the originals do, and a way in from the sea gets a straight causeway with a round end (the neck that
+    keeps it reachable), the most artificial thing on them;
+  - left for the owner with the switch: whether the original-shaped earth (`shape=1`) defaults to Remixed instead
+    (the plan's open question).
+
 ## Round 650
 
 - **The owner: "Start phase 14"** (speed, threads and caching). Settled:

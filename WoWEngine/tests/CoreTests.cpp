@@ -1929,6 +1929,58 @@ TEST("procmap: the earth's land cover carried onto the battle map (round 646)")
     CHECK(wow::procmap::Make(six).atm == wow::procmap::Make(bare).atm);
 }
 
+// (round 651, phase 16's gates) the match measure: a map made matching its frame agrees with it, the same map against
+// the frame turned a quarter much less; a frame all land against a map with
+// water gets no coast distance (its coast on one only), and the map's thin water (its rivers) isn't counted as coast
+TEST("procmap: the match measure of a map against its war map frame (round 651)")
+{
+    const int w = 40, h = 40;
+    std::vector<uint8_t> labels(size_t(w) * size_t(h), 3), relief(labels.size(), 0);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            const size_t i = size_t(y) * size_t(w) + size_t(x);
+            relief[i] = uint8_t(40 + 4 * x);           // rising to the east, toward the sea
+            if (x >= 28) labels[i] = 0;
+        }
+    const wow::procmap::Frame f = wow::procmap::FrameOf(labels, relief, w, h, 3, 1.0, 1.0);
+    wow::procmap::Request q;
+    q.seed = 0x5EED651;
+    q.width = 97;
+    q.height = 97;
+    q.coastal = true;
+    q.version = 8;
+    q.frame = f;
+    const wow::procmap::Made made = wow::procmap::Make(q);
+    const wow::procmap::MatchMeasure m = wow::procmap::MatchFrame(f, made.land);
+    CHECK(m.landAgree > 85.0);
+    CHECK(m.coastDistance >= 0.0 && m.coastDistance < 0.15 * f.width);
+    CHECK(m.relief > 0.3);
+    CHECK_EQ(wow::procmap::MatchFrame(f, made.land).landAgree, m.landAgree);     // the same each time
+    // the frame turned a quarter (it's square: its sea, east and past the earth's west edge, then north and south):
+    // the made map agrees much less
+    CHECK_EQ(f.width, f.height);
+    wow::procmap::Frame other = f;
+    for (int y = 0; y < f.height; y++)
+        for (int x = 0; x < f.width; x++)
+            other.land[size_t(y) * size_t(f.width) + size_t(x)] = f.land[size_t(x) * size_t(f.width) + size_t(y)];
+    const wow::procmap::MatchMeasure o = wow::procmap::MatchFrame(other, made.land);
+    CHECK(o.landAgree < m.landAgree - 20.0);
+    CHECK(o.coastDistance > m.coastDistance);
+    // a frame all land against the map with its sea: the coast is on the map's side only
+    wow::procmap::Frame dry = f;
+    std::fill(dry.land.begin(), dry.land.end(), uint8_t(1));
+    CHECK_EQ(wow::procmap::MatchFrame(dry, made.land).coastDistance, -1.0);
+    // a map all land but a river two cells wide down its middle against the all-land frame: no coast either side
+    wow::landmaker::Land river = made.land;
+    const int CW = river.width - 1, CH = river.height - 1;
+    for (int r = 0; r < CH; r++)
+        for (int c = 0; c < CW; c++) river.atm[size_t(r) * size_t(CW) + size_t(c)] = uint8_t(c == CW / 2 || c == CW / 2 + 1 ? 1 : 4);
+    const wow::procmap::MatchMeasure rv = wow::procmap::MatchFrame(dry, river);
+    CHECK(rv.landAgree > 95.0);
+    CHECK_EQ(rv.coastDistance, 0.0);
+}
+
 // (round 647, phase 2) the earth's railways on the battle map: the frame keeps the pieces over it, in its own pixels;
 // FrameRailsWorld turns them to world units inside the map, a point about every 30; and a railway laid over a map clears
 // the buildings and tree circles from its bed and leaves the rest (the owner: "I found a building on the railway")

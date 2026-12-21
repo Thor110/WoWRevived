@@ -4112,6 +4112,19 @@ namespace wow
                         }
                         for (const auto& [px, py] : m.places) SDL_Log("Multiverse: a settlement at cell %d,%d", px, py);
                         for (const auto& [px, py] : m.docksAt) SDL_Log("Multiverse: docks at cell %d,%d", px, py);
+                        // (round 651, a developer's) WOWENGINE_MAPGEN_OUT=<folder>: the made map's files written there too
+                        // (<sk|mv>NN.cls, .atm, .nsb), to look at with wowdump's tools
+                        if (const char* out = std::getenv("WOWENGINE_MAPGEN_OUT"))
+                        {
+                            const std::string at = std::string(out) + "/" + file;
+                            auto put = [](const std::string& path, const std::vector<uint8_t>& bytes) {
+                                if (FILE* fh = std::fopen(path.c_str(), "wb")) { std::fwrite(bytes.data(), 1, bytes.size(), fh); std::fclose(fh); }
+                            };
+                            put(at + ".cls", m.cls);
+                            put(at + ".atm", m.atm);
+                            put(at + ".nsb", WriteScenery(m.scenery));
+                            SDL_Log("Multiverse: sector %d's map written to %s.*", b.sector, at.c_str());
+                        }
                         res.SetGeneratedFile(base + ".cls", std::move(m.cls));
                         res.SetGeneratedFile(base + ".atm", std::move(m.atm));
                     }

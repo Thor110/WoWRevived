@@ -1947,3 +1947,161 @@ namespace wow::procmap
         return ways;
     }
 }
+
+// ---- (round 651, phase 16's gates) the match measure ----
+namespace wow::procmap
+{
+    MatchMeasure MatchFrame(const Frame& f, const landmaker::Land& land)
+    {
+        MatchMeasure m;
+        const int CW = land.width - 1, CH = land.height - 1, FW = f.width, FH = f.height;
+        if (f.Empty() || CW < 2 || CH < 2 || land.atm.size() < size_t(CW) * size_t(CH) || f.land.size() < size_t(FW) * size_t(FH)) return m;
+        auto cellOf = [&](double px, double py) { return std::pair<int, int>{ std::clamp(int(px / FW * CW), 0, CW - 1), std::clamp(int(py / FH * CH), 0, CH - 1) }; };
+        auto wetCell = [&](int c, int r) { const int k = land.atm[size_t(r) * size_t(CW) + size_t(c)] & 15; return k >= 1 && k <= 3; };
+        auto classAt = [&](int c, int r) { return land.atm[size_t(std::clamp(r, 0, CH - 1)) * size_t(CW) + size_t(std::clamp(c, 0, CW - 1))] & 15; };
+        // the map at the frame's scale: each pixel land (most of its cells dry) and its mean height
+        std::vector<uint8_t> mapLand(size_t(FW) * size_t(FH), 0);
+        std::vector<double> mapHeight(mapLand.size(), 0);
+        for (int py = 0; py < FH; py++)
+            for (int px = 0; px < FW; px++)
+            {
+                const auto [c0, r0] = cellOf(px, py);
+                const auto [c1e, r1e] = cellOf(px + 1, py + 1);
+                const int c1 = std::max(c0 + 1, c1e), r1 = std::max(r0 + 1, r1e);
+                int dry = 0, n = 0;
+                double sum = 0;
+                for (int r = r0; r < r1 && r < CH; r++)
+                    for (int c = c0; c < c1 && c < CW; c++, n++)
+                    {
+                        if (!wetCell(c, r)) dry++;
+                        sum += land.heights[size_t(r) * size_t(land.width) + size_t(c)];
+                    }
+                const size_t i = size_t(py) * size_t(FW) + size_t(px);
+                mapLand[i] = n && dry * 2 > n ? 1 : 0;
+                mapHeight[i] = n ? sum / n : 0;
+            }
+        int agree = 0;
+        for (size_t i = 0; i < mapLand.size(); i++) agree += (mapLand[i] != 0) == (f.land[i] != 0);
+        m.landAgree = 100.0 * agree / double(mapLand.size());
+        // the map's coast is its sea's and lakes': a frame pixel is smaller than a cell, so the map's rivers and ponds,
+        // a few cells wide, would each be a coast of their own (the frame keeps its rivers apart, in `river`); the
+        // water is opened (shrunk then grown back by three cells' worth of pixels, a square), which takes them away
+        std::vector<uint8_t> mapSea(mapLand.size());
+        {
+            const int r = std::max(1, int(std::ceil(3.0 * FW / CW)));
+            std::vector<uint8_t> w(mapLand.size()), t(mapLand.size());
+            for (size_t i = 0; i < w.size(); i++) w[i] = mapLand[i] ? 0 : 1;
+            // a square's min (shrink) or max (grow), rows then columns; outside the frame counts as water
+            auto pass = [&](std::vector<uint8_t>& v, bool grow) {
+                for (int y = 0; y < FH; y++)
+                    for (int x = 0; x < FW; x++)
+                    {
+                        uint8_t k = grow ? 0 : 1;
+                        for (int d = -r; d <= r; d++)
+                        {
+                            const int xx = x + d;
+                            const uint8_t q = xx < 0 || xx >= FW ? uint8_t(!grow) : v[size_t(y) * size_t(FW) + size_t(xx)];
+                            k = grow ? std::max(k, q) : std::min(k, q);
+                        }
+                        t[size_t(y) * size_t(FW) + size_t(x)] = k;
+                    }
+                for (int y = 0; y < FH; y++)
+                    for (int x = 0; x < FW; x++)
+                    {
+                        uint8_t k = grow ? 0 : 1;
+                        for (int d = -r; d <= r; d++)
+                        {
+                            const int yy = y + d;
+                            const uint8_t q = yy < 0 || yy >= FH ? uint8_t(!grow) : t[size_t(yy) * size_t(FW) + size_t(x)];
+                            k = grow ? std::max(k, q) : std::min(k, q);
+                        }
+                        v[size_t(y) * size_t(FW) + size_t(x)] = k;
+                    }
+            };
+            pass(w, false);
+            pass(w, true);
+            mapSea = w;
+        }
+        // the coastlines: a land pixel with a sea pixel beside it (4-way)
+        auto coast = [&](auto isLand) {
+            std::vector<std::pair<int, int>> out;
+            for (int y = 0; y < FH; y++)
+                for (int x = 0; x < FW; x++)
+                {
+                    if (!isLand(x, y)) continue;
+                    bool edge = false;
+                    for (const auto& [dx, dy] : { std::pair{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                    {
+                        const int nx = x + dx, ny = y + dy;
+                        if (nx >= 0 && ny >= 0 && nx < FW && ny < FH && !isLand(nx, ny)) edge = true;
+                    }
+                    if (edge) out.push_back({ x, y });
+                }
+            return out;
+        };
+        const auto a = coast([&](int x, int y) { return f.land[size_t(y) * size_t(FW) + size_t(x)] != 0; });
+        const auto b = coast([&](int x, int y) { return mapSea[size_t(y) * size_t(FW) + size_t(x)] == 0; });
+        auto meanNearest = [](const std::vector<std::pair<int, int>>& from, const std::vector<std::pair<int, int>>& to) {
+            double sum = 0;
+            for (const auto& [x, y] : from)
+            {
+                double best = 1e18;
+                for (const auto& [u, v] : to) best = std::min(best, double(x - u) * (x - u) + double(y - v) * (y - v));
+                sum += std::sqrt(best);
+            }
+            return from.empty() ? 0.0 : sum / double(from.size());
+        };
+        if (!a.empty() && !b.empty()) m.coastDistance = (meanNearest(a, b) + meanNearest(b, a)) / 2;
+        else if (!a.empty() || !b.empty()) m.coastDistance = -1;     // one has a coast, the other none
+        // relief: the correlation over the pixels land on both
+        if (f.relief.size() == mapLand.size())
+        {
+            double sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+            int n = 0;
+            for (size_t i = 0; i < mapLand.size(); i++)
+                if (mapLand[i] && f.land[i])
+                {
+                    const double x = f.relief[i], y = mapHeight[i];
+                    sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; n++;
+                }
+            if (n >= 8)
+            {
+                const double vx = sxx - sx * sx / n, vy = syy - sy * sy / n;
+                if (vx > 1e-9 && vy > 1e-9) m.relief = (sxy - sx * sy / n) / std::sqrt(vx * vy);
+            }
+        }
+        // a place on the frame's edge (in pixels) met on the map's edge: a cell of the class within two pixels' cells
+        auto metAtEdge = [&](double px, double py, auto isKind) {
+            const auto [c, r] = cellOf(px, py);
+            const int reachC = std::max(2, int(2.0 * CW / FW)), reachR = std::max(2, int(2.0 * CH / FH));
+            for (int dr = -reachR; dr <= reachR; dr++)
+                for (int dc = -reachC; dc <= reachC; dc++)
+                    if (isKind(classAt(c + dc, r + dr))) return true;
+            return false;
+        };
+        const bool rivers = f.river.size() == mapLand.size();
+        if (rivers)
+            for (int y = 0; y < FH; y++)
+                for (int x = 0; x < FW; x++)
+                {
+                    if (x != 0 && y != 0 && x != FW - 1 && y != FH - 1) continue;
+                    if (!f.river[size_t(y) * size_t(FW) + size_t(x)] || !f.land[size_t(y) * size_t(FW) + size_t(x)]) continue;
+                    m.riverEdges++;
+                    if (metAtEdge(x + 0.5, y + 0.5, [](int k) { return k >= 1 && k <= 3; })) m.riverMet++;
+                }
+        for (const auto& run : f.roads)
+            for (size_t i = 1; i < run.size(); i++)
+            {
+                const auto [x0, y0] = run[i - 1];
+                const auto [x1, y1] = run[i];
+                const bool in0 = x0 >= 0 && y0 >= 0 && x0 <= FW && y0 <= FH, in1 = x1 >= 0 && y1 >= 0 && x1 <= FW && y1 <= FH;
+                if (in0 == in1) continue;
+                // where it crosses the edge: the inside point pulled onto the edge
+                const double ix = std::clamp(in0 ? x0 : x1, 0.0, double(FW) - 0.01), iy = std::clamp(in0 ? y0 : y1, 0.0, double(FH) - 0.01);
+                m.roadEdges++;
+                if (metAtEdge(ix, iy, [](int k) { return k == 10; })) m.roadMet++;
+            }
+        return m;
+    }
+}
+

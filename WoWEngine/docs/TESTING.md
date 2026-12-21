@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 651) `wowdump --mapgen-check <game> 0x4F2A91C3 30`: after the 30 made maps' rows, a "matchNN" line for
+  each (land %, coast, relief, rivers and roads met) and a "match~" line; the last line still counts the measures in
+  range. `tools/arena.py table` on an arena run lists battles that ended with a side at three units or fewer.
 - [ ] (round 650) A Multiverse earth with Battle maps: procedural: attack a sector; the Briefing shows and the battle
   starts with no longer pause than before (shorter on a machine with several cores); the log has "sector N's map
   made in M ms (...)". The battle map looks as it did in round 649 for the same line.
@@ -144,7 +147,7 @@ fixed. "Mouse only" marks what has no key yet.
   as it was. The game in a read-only folder: the war map says the game couldn't be saved, with the folder.
 - [ ] (round 636) The v0.3.5 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "# WoW Engine v0.3.5" and
   "What's new since v0.3.4"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and
-  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 650)" (or later).
+  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 651)" (or later).
 - [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
   research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
   skirmish against the build before).

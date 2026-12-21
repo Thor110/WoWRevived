@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 651): phase 16 prepared; the switch is the owner's
+
+(Round 651, the owner: "Prepare phase 16".) The gates measured: the survey on five earths (every measure but the
+sites in range), the new match measure (88-92% of land agrees), the arena (14 of 36 decided against 17 on the
+originals, the same result on 29), the gallery; determinism on Windows and macOS runs in CI when pushed. Left: the
+owner's eye on the gallery and the switch to `lands=5 landmatch=1` (and whether `shape=1` earths keep Remixed).
+
 ## Now (round 650): battle maps made faster; phase 14 done
 
 (Round 650, the owner: "Start phase 14".) Every battle map's ground painted on threads, byte for byte the same maps;

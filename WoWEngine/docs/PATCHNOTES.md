@@ -8,6 +8,24 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-651 (round 651, v0.3.5 update 651)
+
+Phase 16 prepared: procedural battle maps measured for making them the default (the owner: "Prepare phase 16").
+The default isn't switched: that's the owner's decision once the measures are seen.
+
+- **The match measure**: `wowdump --mapgen-check` now also says how well each procedural map follows its war map
+  ("match08    land 90.9%, coast 21.27 px, relief 0.80, rivers 7 of 7, roads 12 of 12") and all of them together
+  (`match~`): the land and sea pixel by pixel, the coastlines' distance, the hills' agreement, the rivers and roads
+  leaving the sector met on the battle map's edge. Five earths: 88-92% of the land agrees, relief 0.69-0.81, 87% of
+  the rivers and all but 3 of 1,711 roads met.
+- **The survey on five earths**: every measure but the build sites within the 30 originals' range on all 150 maps.
+- **The arena** over 36 seeds on procedural and original maps: 14 battles decided against 17, the same result on 29.
+  The arena's table now counts a battle that ended with a side down to three units or fewer (it had missed them).
+- **A gallery** of a dozen sectors, the original beside the procedural map, for the owner's eye.
+- For developers: `WOWENGINE_MAPGEN_OUT=<folder>` writes each procedural map the game makes (`mvNN.cls/.atm/.nsb`)
+  to that folder, to look at it with the tools.
+- Underneath: `procmap::MatchFrame` / `MatchMeasure`; a test.
+
 ## WoWEngine-update-650 (round 650, v0.3.5 update 650)
 
 Phase 14: battle maps made faster (the owner: "Start phase 14").

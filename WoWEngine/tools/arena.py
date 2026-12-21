@@ -27,8 +27,13 @@ def one(engine, game, seed_code, settings, ticks, depth=(0, 0)):
     line = f"v1 seed={seed_code} {settings}"
     p = subprocess.run([engine, game, "--skirmish", line, "--arena", str(ticks), "--arena-depth", f"{depth[0]},{depth[1]}"],
                        env=env, capture_output=True, text=True, errors="replace", timeout=7200)
-    out = [l for l in p.stdout.splitlines() if l.startswith("arena ")]
-    return out[-1] if out else f"arena failed seed={seed_code}"
+    # (round 651) the battle's own line: "arena last units" (a side down to three) comes after it, and was taken in its
+    # place, so a battle ended that way went uncounted; it's kept on the same line, after the result
+    out = [l for l in p.stdout.splitlines() if l.startswith("arena decided") or l.startswith("arena undecided")]
+    last = [l for l in p.stdout.splitlines() if l.startswith("arena last units")]
+    if not out:
+        return f"arena failed seed={seed_code}"
+    return out[-1] + ("  (" + last[-1] + ")" if last else "")
 
 
 def run(engine, game, out, count, first, ticks, jobs, settings):
