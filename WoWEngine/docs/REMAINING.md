@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 650): battle maps made faster; phase 14 done
+
+(Round 650, the owner: "Start phase 14".) Every battle map's ground painted on threads, byte for byte the same maps;
+the largest procedural map 0.72 s on four cores; the log times each map. Phase 14 done. Left: 16 (making procedural
+maps the default), the owner's decision.
+
 ## Now (round 649): procedural maps for WoW.exe; phase 13 done
 
 (Round 649, the owner: "Finish phase 13".) Pack for the original game and `wowdump --package` make procedural maps from a

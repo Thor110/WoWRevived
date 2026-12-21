@@ -2,6 +2,7 @@
 #include "core/ProcMap.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -511,6 +512,15 @@ namespace wow::procmap
         auto toVertex = [&](int wx, int wy) {
             return std::pair<int, int>{ std::clamp(int(std::lround(wx / cellWorld)), 0, W - 1), std::clamp(int(std::lround(wy / cellWorld)), 0, H - 1) };
         };
+        // (round 650, docs/PROCEDURAL-MAPS.md phase 14) each stage's time, for the log and wowdump: the clock is only
+        // read, never mixed into the map
+        auto stageStart = std::chrono::steady_clock::now();
+        const auto madeStart = stageStart;
+        auto stage = [&](const char* name) {
+            const auto now = std::chrono::steady_clock::now();
+            m.timings.push_back({ name, std::chrono::duration<double, std::milli>(now - stageStart).count() });
+            stageStart = now;
+        };
 
         // ---- phase 4: heights (0-1) and where the land is ----
         std::vector<double> e(size_t(W) * size_t(H));
@@ -628,6 +638,7 @@ namespace wow::procmap
                     if (d <= r + 1) keepV[V(x, y)] = 1;
                 }
         }
+        stage("heights");
         // ---- phase 5: rivers, down the land from a height to the water or an edge ----
         // (mapgen=5, round 644, phase 2) matching the war map: the earth's own rivers where the frame has them (and no
         // others), each pixel's river a reach to the pixel it runs on to, carved wider downstream and wandering a
@@ -833,6 +844,7 @@ namespace wow::procmap
                 }
             }
         }
+        stage("rivers and necks");
         // ---- the shapes made fit to play: one land, banks eased, climbable, drawable ----
         landmaker::EaseShores(L);
         L.atm.assign(size_t(CW) * size_t(CH), 4);
@@ -846,6 +858,7 @@ namespace wow::procmap
         landmaker::LimitSlopes(L);
         landmaker::FitDrawable(L, L.heightScale, L.rowStep);
 
+        stage("fitted");
         // ---- phase 7: roads, between the ways in and the bases, the cheapest way (round the hills, a ford over a river) ----
         // (mapgen=6, round 645, phase 2) matching the war map: first the earth's own roads under it, along their
         // course (a little shaken), about two cells wide; the ways in and the bases are joined to them below
@@ -956,6 +969,7 @@ namespace wow::procmap
             landmaker::LimitSlopes(L);
         }
 
+        stage("roads");
         // ---- phase 8 (mapgen=2, round 641): settlements, laid out by rules rather than copied ----
         // Farms, villages and at most one town, each on flat dry ground by the roads: their streets (class 10, two
         // cells wide, a town's a grid), their buildings beside the streets at the spacing the originals' have (each
@@ -1636,6 +1650,7 @@ namespace wow::procmap
             landmaker::LimitSlopes(L);
         }
 
+        stage("settlements");
         // ---- phase 6: each cell's class ----
         // (mapgen=4, round 643) the land build sites' ground, kept from roads and paving (a boat yard's, types 39-41,
         // stands at the water and is left as it is)
@@ -1758,6 +1773,7 @@ namespace wow::procmap
                 m.classCells[k]++;
             }
 
+        stage("classes");
         // ---- phase 10: the woods (tree circles, as the originals') ----
         {
             std::vector<std::pair<int, int>> woods;
@@ -1812,6 +1828,7 @@ namespace wow::procmap
             m.trees = int(m.scenery.size()) - treesBefore;
         }
 
+        stage("woods");
         // ---- phase 9: painted with an original map's looks ----
         const std::span<const Looks> all = OriginalLooks();
         m.looksIndex = q.looksIndex >= 0 && size_t(q.looksIndex) < all.size() ? q.looksIndex : all.empty() ? 0 : int(Mix(seed ^ 0x100Cull) % all.size());
@@ -1821,6 +1838,8 @@ namespace wow::procmap
             m.cls = landmaker::WriteClsPainted(L, paint);
         }
         m.atm = L.atm;
+        stage("painted");
+        m.totalMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - madeStart).count();
         return m;
     }
 

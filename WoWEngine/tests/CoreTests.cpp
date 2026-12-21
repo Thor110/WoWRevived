@@ -1554,6 +1554,55 @@ TEST("procmap: settlements, landmarks and bridges by rule (mapgen=2, round 641)"
     CHECK_EQ(one.settlements, 0);
 }
 
+// (round 650, docs/PROCEDURAL-MAPS.md phase 14) a map's patches made on several threads: the same file byte for byte
+// as on one, and the stages' times reported (the clock never in the map)
+TEST("procmap: the same map made on one thread and on four (round 650)")
+{
+    wow::procmap::Request q;
+    q.seed = 0x650;
+    q.width = 151;
+    q.height = 121;
+    q.keepDry = { { 10 * 20, 60 * 20, 6 }, { 140 * 20, 60 * 20, 6 } };
+    q.roadEnds = { { 10 * 20, 60 * 20 }, { 140 * 20, 60 * 20 } };
+    wow::landmaker::SetWriteThreads(1);
+    const wow::procmap::Made one = wow::procmap::Make(q);
+    wow::landmaker::SetWriteThreads(4);
+    const wow::procmap::Made four = wow::procmap::Make(q);
+    wow::landmaker::SetWriteThreads(0);
+    const wow::procmap::Made any = wow::procmap::Make(q);
+    CHECK(!one.cls.empty());
+    CHECK(one.cls == four.cls);
+    CHECK(one.cls == any.cls);
+    CHECK(one.atm == four.atm);
+    CHECK_EQ(one.scenery.size(), four.scenery.size());
+    CHECK_EQ(one.timings.size(), size_t(8));
+    CHECK_EQ(std::string(one.timings.back().first), std::string("painted"));
+    double sum = 0;
+    for (const auto& t : one.timings) { CHECK(t.second >= 0); sum += t.second; }
+    CHECK(one.totalMs >= sum - 1);
+    CHECK(one.totalMs > 0);
+    // the remixed maps' way too: draped over an original, a moved town's cells painted from elsewhere (round 539)
+    wow::landmaker::Land land = wow::landmaker::MakeLand(0x650ull, 61, 41, 0);
+    wow::landmaker::Ground ground;
+    ground.width = 1200;
+    ground.height = 900;
+    ground.texels.resize(size_t(1200) * 900);
+    ground.water.assign(ground.texels.size(), 0);
+    uint32_t r = 650;
+    for (auto& v : ground.texels) { r = r * 1103515245u + 12345u; v = uint8_t(20 + ((r >> 16) % 50)); }
+    const wow::Terrain original = wow::Terrain::Load(wow::landmaker::WriteCls(land, ground, 3), wow::landmaker::WriteAtm(land));
+    std::vector<int16_t> shifts(size_t(60) * 40 * 2, 0);
+    for (int y = 10; y < 20; y++) for (int x = 10; x < 20; x++) { shifts[(size_t(y) * 60 + size_t(x)) * 2] = 8; shifts[(size_t(y) * 60 + size_t(x)) * 2 + 1] = 5; }
+    wow::landmaker::SetWriteThreads(1);
+    const auto drapedOne = wow::landmaker::WriteClsDraped(land, ground, original, 9, &shifts);
+    wow::landmaker::SetWriteThreads(4);
+    const auto drapedFour = wow::landmaker::WriteClsDraped(land, ground, original, 9, &shifts);
+    wow::landmaker::SetWriteThreads(0);
+    CHECK(!drapedOne.empty());
+    CHECK(drapedOne == drapedFour);
+    CHECK(drapedOne != wow::landmaker::WriteClsDraped(land, ground, original, 9, nullptr));     // the shifts were used
+}
+
 TEST("procmap: ways in on the main land, railways kept clear and bridged, docks on the shore (mapgen=3, round 642)")
 {
     const int cell = 20, CW = 250;

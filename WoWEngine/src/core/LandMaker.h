@@ -81,6 +81,10 @@ namespace wow::landmaker
     // bytes written once, as WriteCls's.
     using Painter = std::function<uint8_t(double u, double v, double h)>;
     std::vector<uint8_t> WriteClsPainted(const Land& land, const Painter& paint, const Terrain* keepHeader = nullptr);
+    // (round 650, docs/PROCEDURAL-MAPS.md phase 14) how many threads WriteCls (and so every Write*Cls) makes its rows'
+    // patches on: 0 (the default) as many as the machine has, at most 16; 1 on the calling thread alone. The file is
+    // the same whatever the number
+    void SetWriteThreads(int threads);
     // the projected top of a map's ground (GroundImage's y = 0)
     int GroundTop(const Terrain& cls);
     // (round 619) the CLS's own patches repainted: every texel of every half cell passed through `repaint` (its x and

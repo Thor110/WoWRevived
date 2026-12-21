@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 650
+
+- **The owner: "Start phase 14"** (speed, threads and caching). Settled:
+  - measured first (release build, 30 sectors of an earth): 0.45-2.3 s a map, 93% of it painting the ground's
+    patches (`WriteCls`), the rest under 0.15 s;
+  - so the painting is what's threaded: each row's patches made on its own thread, then kept once in the same order,
+    so the file is byte for byte the same on any number of cores (checked on all 30 sectors and on the pack for
+    WoW.exe, and pinned by the existing hash test); the largest map 0.72 s on four cores, 1.3 s on two (measured), 2.4 s on one: over the plan's two seconds only on a one-core machine;
+  - no setting: it uses the machine's cores (at most 16); the tests can ask for one or four;
+  - the map is still made behind the Briefing as before (the screen drawn first, then the map); the earth's layers
+    (rivers, towns, cover, railways) were already made once per earth and kept, and a sector's map once a session;
+  - no disk cache: the plan made it "off if the made time is short enough", and it is;
+  - the log says how long each map took, stage by stage.
+
 ## Round 649
 
 - **The owner: "Finish phase 13"** (phase 13, editors and packaging). Settled:

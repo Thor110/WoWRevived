@@ -148,6 +148,9 @@ namespace wow::procmap
         int necks = 0, railBridges = 0, embankments = 0, docks = 0;  // (round 642)
         std::vector<std::pair<int, int>> docksAt;       // (round 642) each docks' shore, in cells
         std::vector<std::pair<int, int>> places;        // (round 641) the settlements' middles, in cells, the largest first
+        // (round 650, phase 14) how long it took, each stage's milliseconds in order and the whole; not part of the map
+        std::vector<std::pair<const char*, double>> timings;
+        double totalMs = 0;
     };
     Made Make(const Request& request);
     // (phase 12) its mini-map: each pixel the colour the original's own mini-map (`mini`, of `original`) shows its

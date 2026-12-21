@@ -472,7 +472,15 @@ points as ways in, AI.ojd's sites), its own scenery and mini-maps; `BeyondTheOri
 bytes (the original 116,160,871; the remixed `lands=4` pack 136,775,079), each `.nsb` 8-13 KB, no notes. Dump as a mod
 needed nothing: its seed line carries `lands=5`, `mapgen=` and `sectorseed=`.
 
-| Phase | State after round 649 |
+**Round 650** (the owner: "Start phase 14"). Phase 14 done. Measured (release build, `WOWENGINE_TIMINGS=1 wowdump
+--mapgen-earth`, earth 0x4F2A91C3 with 30 sectors and railways): 0.45-2.3 s a map on one core, of which painting
+(`WriteClsPainted`) 89-97%, heights 4-15 ms, rivers and necks 1-6, fitting 1-5, roads 15-65, settlements 7-38, classes
+3-16, woods 1-7. `WriteCls` now makes each row's patches on threads and keeps them once in the old order: all 30
+sectors' CLS, ATM and NSB byte for byte the same, the largest (land30, 251 x 251) 0.72 s on four cores, the earth 22 s
+(46 s before); the pack for WoW.exe the same bytes in 20 s, and a remixed (`lands=4`) pack the same bytes in 13 s. The earth layers were already kept once per earth and the
+sector maps once a session; no disk cache (the made time is short enough). Each map's time is in the log.
+
+| Phase | State after round 650 |
 |---|---|
 | 0. Toggle, line | **Done.** `lands=5` (0-5), `landmatch=` (0-1, default 1), `mapgen=` (written with every `lands=5` line; a later number reads as this one's) in `Skirmish.h/.cpp` and `SeedKeys.h` (five languages). The earth editor's Battle maps row cycles to "procedural (experimental)" with a "Match the war map: on/off" row under it; the demo page's lands row has it. `BuildBattleMap` makes `maps\mvNN.cls/.atm`, `dat\mvNN.nsb` and the mini-map with `procmap::Make` for 5, `MakeSector` for 1-4 as before. The menus' default stays `lands=4` until phase 16. |
 | 1. Measuring | **First part done.** `--mapgen-survey` measures every original map's look per ground class (its texels and their shares, inside a class and at its borders) into `src/core/ProcLooks.inc` (30 maps; made again byte for byte from the same game). The class shares over the 30 (MAPGEN.md) are what the generator's classes are tuned to. Still to do: `--mapgen-check` scoring a made map against them. Round 643: **done**, `--mapgen-check` compares an earth's made maps with the 30 originals measure by measure (see 4a). |
@@ -487,7 +495,7 @@ needed nothing: its seed line carries `lands=5`, `mapgen=` and `sectorseed=`.
 | 10. Scenery | **First pass.** Tree circles (0xD2, a seventh 0xD0) in woods noise on the grasses, away from roads, the ways in and the settlements; about 480 a map, as the originals' about 510. The buildings, lamps, bridges and the towns' and factories' sounds (round 641, phase 8); the docks' (round 642). No walls or fences: the originals have none as scenery. Round 643 (`mapgen=4`): the woods' count by the dry land, 13.8 circles to 1,000 dry cells as on the originals. Round 646 (`mapgen=7`, landmatch): the woods where the earth's land cover has them, a few copses elsewhere. |
 | 11. AI sites | **Done for the ground.** The borrowed sector's sites, kept dry and level (4-cell discs); `mapgen=4` lays no road or paving across them. `--mapgen-check`: 97% of sites usable against the originals' 77%. |
 | 12. Mini-maps | **Done for now.** `procmap::MiniMap`: each pixel the colour the original's mini-map shows that class in most. |
-| 13-16 | 13 **done** (rounds 648-649): "Make this sector again" (`sectorseed=`), the battle map editor checked on procedural maps, procedural maps packed for WoW.exe (Pack for the original game, `--package`) within its limits, dump as a mod carrying them in its line. 15 begun (round 643): each generator's map (`mapgen=1`-`4`; 5-8 with no earth under them, round 647) is pinned whole by hash in `procmap: every generator's maps the same bits everywhere`, run on Windows, macOS and Linux; a network battle's check includes `BattleMap::LandHash` (records and replays unchanged). Earlier tests check `mapgen=2`'s settlements and bridges and `mapgen=3`'s ways in, railways and docks over eight seeds. 14 and 16 not started. |
+| 13-16 | 13 **done** (rounds 648-649): "Make this sector again" (`sectorseed=`), the battle map editor checked on procedural maps, procedural maps packed for WoW.exe (Pack for the original game, `--package`) within its limits, dump as a mod carrying them in its line. 15 begun (round 643): each generator's map (`mapgen=1`-`4`; 5-8 with no earth under them, round 647) is pinned whole by hash in `procmap: every generator's maps the same bits everywhere`, run on Windows, macOS and Linux; a network battle's check includes `BattleMap::LandHash` (records and replays unchanged). Earlier tests check `mapgen=2`'s settlements and bridges and `mapgen=3`'s ways in, railways and docks over eight seeds. 14 **done** (round 650): the painting threaded (same bytes), the largest map 0.72 s on four cores, the log timed, no disk cache needed. 16 not started (the owner's). |
 
 ### 4b. The buildings' measures (`wowdump --mapgen-buildings`, round 641)
 

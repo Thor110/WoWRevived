@@ -354,3 +354,4 @@ new lines go at the end.
 - Railways on Multiverse earths with procedural battle maps are now laid by the earth itself, town to town along the valleys; the war map draws them and every battle map lays the same line, so it runs on from map to map. No building or tree stands on a railway's track any more, on any battle map.
 - Don't like a sector's procedural battle map? Alt and the mouse wheel over it on the menu's earth makes it again (kept in the seed line as sectorseed=), leaving the rest of the earth as it was.
 - Procedural battle maps can now be packed for the original WoW.exe too: Pack for the original game on the earth editor (or wowdump --package) with Battle maps: procedural makes all 30 sectors' maps from your seed, with their own scenery and mini-maps.
+- Battle maps are now made several times faster on computers with more than one core: the same maps, byte for byte, the largest procedural map in under a second on four cores.

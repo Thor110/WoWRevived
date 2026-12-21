@@ -703,8 +703,15 @@ int main(int argc, char** argv)
                     put(out / (std::string(name) + "-cover.ppm"), px);
                 }
                 const auto sh = wow::procmap::ClassShares(m.land);
-                std::printf("%s (land%02d %d x %d, frame %d x %d at %d,%d%s): water %.0f%%, rivers %d, roads %d, trees %d, joined %d\n", name, land, t.width, t.height,
-                            q.frame.width, q.frame.height, q.frame.x0, q.frame.y0, q.coastal ? ", coast" : "", sh[1] + sh[2] + sh[3], m.rivers, m.roads, m.trees, m.joined);
+                std::printf("%s (land%02d %d x %d, frame %d x %d at %d,%d%s): water %.0f%%, rivers %d, roads %d, trees %d, joined %d, made in %.0f ms\n", name, land, t.width, t.height,
+                            q.frame.width, q.frame.height, q.frame.x0, q.frame.y0, q.coastal ? ", coast" : "", sh[1] + sh[2] + sh[3], m.rivers, m.roads, m.trees, m.joined, m.totalMs);
+                // (round 650, phase 14) WOWENGINE_TIMINGS=1: each stage's time
+                if (std::getenv("WOWENGINE_TIMINGS"))
+                {
+                    std::printf("    ");
+                    for (const auto& [stageName, ms] : m.timings) std::printf("%s %.0f; ", stageName, ms);
+                    std::printf("\n");
+                }
             }
             return 0;
         }

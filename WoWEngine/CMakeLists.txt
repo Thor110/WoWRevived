@@ -127,6 +127,9 @@ target_include_directories(wowcore PUBLIC src ${CMAKE_CURRENT_BINARY_DIR}/genera
 if(WIN32)
     target_link_libraries(wowcore PUBLIC ws2_32)
 endif()
+# (round 650) core/LandMaker writes a map's patches on threads
+find_package(Threads REQUIRED)
+target_link_libraries(wowcore PUBLIC Threads::Threads)
 # (update 248) the Ogg Vorbis decoder, Sean Barrett's public-domain stb_vorbis v1.22, as it comes; its warnings aren't ours
 # (update 270) and dr_mp3 v0.7.4 (public domain or MIT-0) for a custom campaign's briefing narration, as it comes
 # (update 363) and dr_flac v0.13.5 (public domain or MIT-0) for FLAC music, sounds and narration, as it comes
@@ -135,7 +138,7 @@ set_source_files_properties(third_party/stb_vorbis.c third_party/cgltf.c third_p
 # in its version manifest so saves, records and builds name it. (Round 418, the owner: the version chain kept in order:
 # it's the round's number, raised with each zip, and tests/CoreTests.cpp checks it against docs/PATCHNOTES.md's newest
 # entry and SIEVE-UPDATES.md's newest row, so the three can't drift apart again; it had stood at 370 since round 370.)
-set(WOWENGINE_UPDATE 649)
+set(WOWENGINE_UPDATE 650)
 configure_file(src/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
 
 # --- installer: copies the game from the discs or their images and rips the music (no SDL) ---

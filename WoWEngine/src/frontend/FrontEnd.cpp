@@ -4104,6 +4104,12 @@ namespace wow
                         SDL_Log("Multiverse: sector %d's procedural battle map made (seed 0x%016llx, %d x %d, %s, looks %d, mapgen %d): %d rivers, %d road cells, %d tree circles, %d joined, %d settlements, %d buildings, %d lamps, %d bridges, %d necks, %d railways, %d railway bridges, %d embankments, %d docks",
                                 b.sector, static_cast<unsigned long long>(q.seed), m.land.width, m.land.height, q.frame.Empty() ? "from the seed" : "matching the war map", m.looksIndex, q.version,
                                 m.rivers, m.roads, m.trees, m.joined, m.settlements, m.buildings, m.lamps, m.bridges, m.necks, int(q.rails.size()), m.railBridges, m.embankments, m.docks);
+                        // (round 650, docs/PROCEDURAL-MAPS.md phase 14) how long it took, and where
+                        {
+                            std::string stages;
+                            for (const auto& [stageName, ms] : m.timings) stages += std::string(stages.empty() ? "" : ", ") + stageName + " " + std::to_string(int(ms + 0.5));
+                            SDL_Log("Multiverse: sector %d's map made in %d ms (%s)", b.sector, int(m.totalMs + 0.5), stages.c_str());
+                        }
                         for (const auto& [px, py] : m.places) SDL_Log("Multiverse: a settlement at cell %d,%d", px, py);
                         for (const auto& [px, py] : m.docksAt) SDL_Log("Multiverse: docks at cell %d,%d", px, py);
                         res.SetGeneratedFile(base + ".cls", std::move(m.cls));

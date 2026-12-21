@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-650 (round 650, v0.3.5 update 650)
+
+Phase 14: battle maps made faster (the owner: "Start phase 14").
+
+- **Battle maps painted on all the cores**: painting a map's ground was 93% of the time it took to make; each row of
+  it is now painted on a thread of its own. The maps are byte for byte the same as before (every sector of an earth
+  and the pack for WoW.exe compared). Release build, four cores: the largest procedural map 0.72 s (was 2.3 s), a
+  whole earth's 30 maps 22 s (was 46 s), the pack for the original game 20 s. The remixed maps (lands 1-4) are made
+  the same way and are faster too.
+- **How long it took** is in the log for each procedural map, stage by stage ("sector 8's map made in 410 ms
+  (heights 12, ..., painted 360)"); `wowdump --mapgen-earth` prints it too (`WOWENGINE_TIMINGS=1` the stages).
+- Nothing else changed: the map is made behind the Briefing as before, the earth's rivers, towns, cover and
+  railways are worked out once an earth, and no disk cache was needed.
+- Underneath: `landmaker::SetWriteThreads`, `procmap::Made::timings` / `totalMs`; a test.
+
 ## WoWEngine-update-649 (round 649, v0.3.5 update 649)
 
 Phase 13 finished: procedural battle maps packed for the original game (the owner: "Finish phase 13").

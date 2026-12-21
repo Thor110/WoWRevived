@@ -5,12 +5,16 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <climits>
 #include <cmath>
 #include <cstring>
+#include <exception>
 #include <functional>
 #include <map>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace wow::landmaker
@@ -699,7 +703,10 @@ namespace wow::landmaker
         thread_local const Terrain* drapeFrom = nullptr;     // (round 535) WriteClsDraped's original
         thread_local const std::vector<int16_t>* drapeShift = nullptr;    // (round 539) each cell's shift to its painting
         thread_local const Painter* painter = nullptr;      // (round 640) WriteClsPainted's rule
+        std::atomic<int> writeThreads{ 0 };                 // (round 650) SetWriteThreads'
     }
+
+    void SetWriteThreads(int threads) { writeThreads.store(std::max(0, threads)); }
 
     std::vector<uint8_t> WriteClsPainted(const Land& land, const Painter& paint, const Terrain* keep)
     {
@@ -875,11 +882,15 @@ namespace wow::landmaker
         };
 
         // every half cell's patch, the same bytes kept once
-        std::map<std::string, uint16_t> known, shapes;
-        std::vector<std::string> patches;
-        std::vector<uint16_t> map(size_t(w * 2 - 2) * size_t(h - 1), 0xFFFF);
+        // (round 650, docs/PROCEDURAL-MAPS.md phase 14) each row's patches made on threads of their own (the rules are
+        // the same for every pixel and read nothing another row writes), then kept once in the same order as before,
+        // so the file is byte for byte the same however many threads made it
+        const std::vector<int16_t>* const shiftsHere = drapeShift;   // (thread_local: read here, for the threads)
+        const Painter* const paintHere = painter;
+        std::vector<std::string> made(size_t(w * 2 - 2) * size_t(std::max(0, h - 1)));     // empty: left out
+        std::vector<uint8_t> madeWet(made.size(), 0);
         struct V { int x, y, corner; double h = 0; };
-        for (int row = 0; row + 1 < h; row++)
+        auto makeRow = [&](int row) {
             for (int col = 0; col + 1 < w; col++)
             {
                 const int x0 = Mul(land.cell, col) >> 16, x1 = Mul(land.cell, col + 1) >> 16;
@@ -894,10 +905,10 @@ namespace wow::landmaker
                 if (drape)
                 {
                     size_t ci = size_t(row) * size_t(w - 1) + size_t(col);
-                    if (drapeShift && drapeShift->size() == size_t(w - 1) * size_t(h - 1) * 2)
+                    if (shiftsHere && shiftsHere->size() == size_t(w - 1) * size_t(h - 1) * 2)
                     {
-                        sdx = (*drapeShift)[ci * 2];
-                        sdy = (*drapeShift)[ci * 2 + 1];
+                        sdx = (*shiftsHere)[ci * 2];
+                        sdy = (*shiftsHere)[ci * 2 + 1];
                         const int sc = col + sdx, sr = row + sdy;
                         if (sc < 0 || sr < 0 || sc >= w - 1 || sr >= h - 1) sdx = sdy = 0;
                         else ci = size_t(sr) * size_t(w - 1) + size_t(sc);
@@ -966,7 +977,7 @@ namespace wow::landmaker
                         bytes.push_back(char(uint8_t(count)));
                         for (int i = 0; i < count; i++)
                         {
-                            if (painter)
+                            if (paintHere)
                             {
                                 // (round 640) the pixel's place on the ground from its triangle's corners (barycentric)
                                 const double px = xs + i + 0.5, py = yc;
@@ -981,7 +992,7 @@ namespace wow::landmaker
                                 const double u = col + l0 * (t[0].corner & 1) + l1 * (t[1].corner & 1) + l2 * (t[2].corner & 1);
                                 const double v = row + l0 * (t[0].corner >> 1) + l1 * (t[1].corner >> 1) + l2 * (t[2].corner >> 1);
                                 const double hh = l0 * t[0].h + l1 * t[1].h + l2 * t[2].h;
-                                const uint8_t tx = (*painter)(std::clamp(u, double(col), double(col + 1)), std::clamp(v, double(row), double(row + 1)), hh);
+                                const uint8_t tx = (*paintHere)(std::clamp(u, double(col), double(col + 1)), std::clamp(v, double(row), double(row + 1)), hh);
                                 bytes.push_back(char(tx ? tx : uint8_t(1)));
                                 continue;
                             }
@@ -998,7 +1009,7 @@ namespace wow::landmaker
                                     const double u = col + l0 * (t[0].corner & 1) + l1 * (t[1].corner & 1) + l2 * (t[2].corner & 1);
                                     const double v = row + l0 * (t[0].corner >> 1) + l1 * (t[1].corner >> 1) + l2 * (t[2].corner >> 1);
                                     int pdx = sdx, pdy = sdy;
-                                    if (drapeShift && drapeShift->size() == size_t(w - 1) * size_t(h - 1) * 2)
+                                    if (shiftsHere && shiftsHere->size() == size_t(w - 1) * size_t(h - 1) * 2)
                                     {
                                         // (round 539) the moved places' edges dithered: each pixel takes the shift of a
                                         // cell up to a cell and a quarter off, so a moved town's square fades into the
@@ -1007,8 +1018,8 @@ namespace wow::landmaker
                                         const double ju = (double(z & 0xFFFF) / 65535.0 - 0.5) * 2.5, jv = (double((z >> 16) & 0xFFFF) / 65535.0 - 0.5) * 2.5;
                                         const int jc = std::clamp(int(std::floor(u + ju)), 0, w - 2), jr = std::clamp(int(std::floor(v + jv)), 0, h - 2);
                                         const size_t ji = (size_t(jr) * size_t(w - 1) + size_t(jc)) * 2;
-                                        pdx = (*drapeShift)[ji];
-                                        pdy = (*drapeShift)[ji + 1];
+                                        pdx = (*shiftsHere)[ji];
+                                        pdy = (*shiftsHere)[ji + 1];
                                         const int sc = int(u) + pdx, sr = int(v) + pdy;
                                         if (sc < 0 || sr < 0 || sc >= w - 1 || sr >= h - 1) { pdx = sdx; pdy = sdy; }
                                     }
@@ -1036,29 +1047,68 @@ namespace wow::landmaker
                     bytes[1] = char(uint8_t(rows));
                     bytes[2] = char(uint8_t(split));
                     bytes[3] = char(uint8_t(hang | (a.corner << 2) | (b.corner << 4) | (c.corner << 6)));
-                    auto it = known.find(bytes);
-                    uint16_t index;
-                    // its shape alone (the four header bytes and each row's place and length), for when the file is full
-                    std::string shape = bytes.substr(0, 4) + (wet ? "w" : "l");
-                    for (size_t at = 4; at + 1 < bytes.size();) { shape += bytes[at]; shape += bytes[at + 1]; at += 2 + size_t(uint8_t(bytes[at + 1]) & 0x7F); }
-                    if (it != known.end()) index = it->second;
-                    else if (patches.size() >= 0xFFFE)
-                    {
-                        // the file's limit (65,535 patches): a patch of the same shape already written stands in
-                        auto same = shapes.find(shape);
-                        if (same == shapes.end()) continue;
-                        index = same->second;
-                    }
-                    else
-                    {
-                        index = uint16_t(patches.size());
-                        known.emplace(bytes, index);
-                        shapes.emplace(shape, index);
-                        patches.push_back(bytes);
-                    }
-                    map[size_t(w * 2 - 2) * size_t(row) + size_t(col * 2 + half)] = index;
+                    const size_t slot = size_t(w * 2 - 2) * size_t(row) + size_t(col * 2 + half);
+                    madeWet[slot] = wet ? 1 : 0;
+                    made[slot] = std::move(bytes);
                 }
             }
+        };
+        const int rowCount = std::max(0, h - 1);
+        const int asked = writeThreads.load();
+        int threads = asked > 0 ? asked : int(std::thread::hardware_concurrency());
+        threads = std::clamp(threads, 1, 16);
+        if (rowCount < 16) threads = 1;
+        if (threads == 1)
+            for (int row = 0; row < rowCount; row++) makeRow(row);
+        else
+        {
+            std::atomic<int> next{ 0 };
+            std::exception_ptr failed;
+            std::mutex failedLock;
+            std::vector<std::thread> pool;
+            for (int t = 0; t < threads; t++)
+                pool.emplace_back([&] {
+                    try { for (int row; (row = next.fetch_add(1)) < rowCount;) makeRow(row); }
+                    catch (...)
+                    {
+                        std::lock_guard<std::mutex> hold(failedLock);
+                        if (!failed) failed = std::current_exception();
+                        next.store(rowCount);
+                    }
+                });
+            for (std::thread& t : pool) t.join();
+            if (failed) std::rethrow_exception(failed);
+        }
+        std::map<std::string, uint16_t> known, shapes;
+        std::vector<std::string> patches;
+        std::vector<uint16_t> map(made.size(), 0xFFFF);
+        for (size_t slot = 0; slot < made.size(); slot++)
+        {
+            if (made[slot].empty()) continue;
+            const std::string& bytes = made[slot];
+            const bool wet = madeWet[slot] != 0;
+            auto it = known.find(bytes);
+            uint16_t index;
+            // its shape alone (the four header bytes and each row's place and length), for when the file is full
+            std::string shape = bytes.substr(0, 4) + (wet ? "w" : "l");
+            for (size_t at = 4; at + 1 < bytes.size();) { shape += bytes[at]; shape += bytes[at + 1]; at += 2 + size_t(uint8_t(bytes[at + 1]) & 0x7F); }
+            if (it != known.end()) index = it->second;
+            else if (patches.size() >= 0xFFFE)
+            {
+                // the file's limit (65,535 patches): a patch of the same shape already written stands in
+                auto same = shapes.find(shape);
+                if (same == shapes.end()) continue;
+                index = same->second;
+            }
+            else
+            {
+                index = uint16_t(patches.size());
+                known.emplace(bytes, index);
+                shapes.emplace(shape, index);
+                patches.push_back(bytes);
+            }
+            map[slot] = index;
+        }
 
         // the file: header, heights, the patch map, the offsets, the patches
         const size_t count = size_t(w) * size_t(h);
