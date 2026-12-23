@@ -3189,6 +3189,8 @@ namespace wow
             battleDead[0] = battleDead[1] = 0;
             debriefing.killedFacilities = goneFacilities[1];
             RecomputeOwner(s);
+            // (round 654) [Modern] "Losing the home ends the game" off: the end is a side left holding no sector
+            if (!homeEndsGame) report.gameOver = HoldsNothing(1 - winner);
             // 0x43A0D3: the sector had its command building and hasn't now: 0x813D to its holder's objects there
             // (0x43A101-0x43A13A), each vehicle's factory (0x428F75) cancelling everything (0x460140)
             if (hadPost && !HasCommandPost(s) && owner[size_t(s)] != 2)
@@ -3220,6 +3222,7 @@ namespace wow
         (loser == 0 ? debriefing.lostVehicles : debriefing.killedVehicles) = vehicles[loser];
         (loser == 0 ? debriefing.lostFacilities : debriefing.killedFacilities) = facilities[loser];
         ClearSide(s, winner != 0);
+        if (!homeEndsGame) report.gameOver = HoldsNothing(loser);     // (round 654, as above)
         battle[size_t(s)] = false;
         if (pendingBattle == s) pendingBattle = 0;
         RevealAfterBattle(s, controlLevel, controlByPlayer);
@@ -3279,7 +3282,7 @@ namespace wow
         // (30 Human, 3 Martian), the flag and the report's +0x54 cleared (0x41AED8-0x41AF01)
         if (forfeited)
         {
-            RaiseEvent(EndGameLost, PlayerHome());
+            RaiseEnding(EndGameLost, PlayerHome());
             return;
         }
         const int player = res.Human() ? 0 : 1;
@@ -3292,12 +3295,12 @@ namespace wow
         {
             if (report.winner == player)
             {
-                if (report.gameOver) RaiseEvent(EndGameWon, OtherHome());
+                if (report.gameOver) RaiseEnding(EndGameWon, OtherHome());
                 else sounds.push_back(0x13C);
             }
             else
             {
-                if (report.gameOver) RaiseEvent(EndGameLost, PlayerHome());
+                if (report.gameOver) RaiseEnding(EndGameLost, PlayerHome());
                 else sounds.push_back(0x140);
             }
         }
@@ -3324,6 +3327,8 @@ namespace wow
         // (0, shown as a defeat) where the Humans' victory belongs
         if (report.sector == warmap::Geo().martianHome && report.winner == 0) return human ? 0x80FA : 0x80FD;
         if (report.sector == warmap::Geo().humanHome && report.winner == 1) return human ? 0x80FB : 0x80FC;
+        // (round 654) [Modern] "Losing the home ends the game" off: the war ended by the last sector, the winner's
+        if (!homeEndsGame) return report.winner == 0 ? (human ? 0x80FA : 0x80FD) : (human ? 0x80FB : 0x80FC);
         return 0;
     }
 
@@ -3462,6 +3467,32 @@ namespace wow
             return;
         }
         RunEvent(event, param, text);
+    }
+
+    // (round 654, the owner: "the original has a bug where if you manage to press a button or have a battle happen
+    // before the game over movie appears, you can continue the game after losing london") the game's 0x41AED0 raised
+    // the ending as any critical event: behind a box already up it waited in the queue, so a battle's box queued
+    // before it could be answered (Defend / Attack) and the battle fought, its report then taking the place of the
+    // home's. Here the ending comes at once: the queue emptied, a box up closed, no battle left waiting, and from
+    // then on nothing starts a battle or a visit (Tick, BoxCommand, MapBattle test ending)
+    void WarMap::RaiseEnding(int event, int param)
+    {
+        SDL_Log("War map: the war is over (%s), the events waiting (%d) dropped", event == EndGameWon ? "won" : "lost", int(eventQueue.size()));
+        if (match) EventEffects(event, param);
+        eventQueue.clear();
+        infoBox.reset();
+        pendingBattle = 0;
+        RunEvent(event, param, {});
+        boxUp = true;
+    }
+
+    bool WarMap::HoldsNothing(int side) const
+    {
+        for (int s = 1; s <= warmap::Count(); s++)
+            if (owner[size_t(s)] == side) return false;
+        for (const Counter& k : counters)
+            if (k.sector >= 1 && k.count > 0 && k.players == (side == 0)) return false;
+        return true;
     }
 
     // (update 282) a network match's events' effects on the game, as RunEvent makes them, at once: the battle
@@ -3743,7 +3774,7 @@ namespace wow
         }
         infoBox.reset();
         if (command == 0x8122 || command == 0x8123) { NextEvent(); return; }
-        if (command == 0x8072)
+        if (command == 0x8072 && !ending)     // (round 654: no battle once the war is over)
         {
             // (update 282) in a network match either player's Defend / Attack starts the battle for both, a command
             if (match) { Issue({ game::MapBattle, 0, {}, { sector } }); return; }
@@ -4029,7 +4060,7 @@ namespace wow
             auto f = factories.find(popupObject);
             if (f != factories.end()) Issue({ game::MapBusy, 0, {}, { popupObject, f->second.queue.busy ? 0 : 1 } });
         }
-        if (command == BattleCommand && selected >= 1 && selected <= warmap::Count())
+        if (command == BattleCommand && selected >= 1 && selected <= warmap::Count() && !ending)   // (round 654: not once it's over)
         {
             battleSector = selected;
             // (update 283) in a paused network match, this player's own look at the sector (FrontEnd::StartVisit),

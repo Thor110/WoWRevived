@@ -28,13 +28,16 @@ namespace wow::procmap
 {
     // the version of the generator's rules (the seed line's mapgen=): a change that makes another map from the same
     // line raises it, and a line keeps the number it was played with (docs/PROCEDURAL-MAPS.md phase 15)
-    constexpr int Version = 10;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
+    constexpr int Version = 12;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
                                    // round 643: 4, the build sites clear of roads, the woods as dense as the originals';
                                    // round 644: 5, the earth's own rivers where the war map has them;
                                    // round 645: 6, the earth's towns and roads; round 646: 7, the earth's land cover; round 647: 8, the earth's railways;
                                    // round 652: 9, fields each in a colour of its own and larger, the land cover in broader
                                    // patches, crags raised where the earth is rock, headlands ragged, necks that wander;
-                                   // round 653: 10, the classes tidied: no specks of rock, brown or meadow, fields in farmlands)
+                                   // round 653: 10, the classes tidied: no specks of rock, brown or meadow, fields in farmlands;
+                                   // round 654: 11, the homes as the capitals (London's river, the Grampians' stepped ring),
+                                   // a few big steep hills, and cliffs on the coasts;
+                                   // round 656: 12, the earth's capital river (the Thames) carried over every map it crosses)
 
     // a ground class's look: up to 16 texels and each one's share in 65,536ths (the commonest first; the shares add
     // up to 65,536 when count isn't 0)
@@ -139,6 +142,11 @@ namespace wow::procmap
         // (round 643, mapgen=4) the computer player's build sites (world x, y and the building's type): a land site's
         // ground is never road or paving (Landscape::CanBuildAt refuses those), so a road ends beside a base
         std::vector<std::array<int, 3>> sites;
+        // (round 654, mapgen=11) the sector is a side's home: 1 the Humans' (as London: a broad river past the capital,
+        // its base on one bank), 2 the Martians' (as the Grampians: the base on a level ring stepped down to the land
+        // round it); 0 neither. capitalX, capitalY the HQ's site and capitalReach how far its base's sites go from it
+        // (world units)
+        int capital = 0, capitalX = 0, capitalY = 0, capitalReach = 0;
     };
 
     struct Made
@@ -152,6 +160,7 @@ namespace wow::procmap
         int rivers = 0, roads = 0, trees = 0, joined = 0;
         int settlements = 0, buildings = 0, lamps = 0, bridges = 0;  // (round 641)
         int necks = 0, railBridges = 0, embankments = 0, docks = 0;  // (round 642)
+        int capitalRings = 0, capitalRiver = 0;         // (round 654) a home's stepped rings, its river's water vertices
         std::vector<std::pair<int, int>> docksAt;       // (round 642) each docks' shore, in cells
         std::vector<std::pair<int, int>> places;        // (round 641) the settlements' middles, in cells, the largest first
         // (round 650, phase 14) how long it took, each stage's milliseconds in order and the whole; not part of the map

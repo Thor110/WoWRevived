@@ -329,6 +329,13 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   crags on the earth's rock, winding necks with ragged ends; gates measured again. Next: the owner's eye and the switch.
   Round 653 (the owner: "Improve maps more"): `mapgen=10`, the classes tidied (no specks, larger farmlands), smoother
   land, rivers that bend; gates measured again. Next: the owner's eye and the switch (or the big hills and cliffs).
+  Round 654 (the owner: "Hills and cliffs first"): `mapgen=11`, big hills with scarps, sea cliffs, the Grampians'
+  stepped ring and London's river at the homes, the capitals' own plans on made earths. Next: the gates measured
+  again with the game's files, the owner's eye and the switch.
+  Round 655 (the owner: "Switch the default"): **switched**: the menus' battle maps procedural (`lands=5`), the
+  menu's kept line moved once. Next: `mapgen=11` tried in the game and measured with the game's files.
+  Round 656 (the owner: "Carry London river on"): `mapgen=12`, the Humans' home river the earth's own, over its
+  neighbours' maps to the sea, bridged, the base on its bank.
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.

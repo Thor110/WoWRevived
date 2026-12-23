@@ -681,6 +681,24 @@ TEST("seed line: lands=5 with mapgen= and landmatch= (round 640)")
     CHECK(old && wow::skirmish::Describe(*old).find("mapgen") == std::string::npos);   // the lines before as they were
 }
 
+// (round 655, the owner: "Switch the default") procedural battle maps the menus' default; the menu's own line carries
+// mapgen= whatever its battle maps, so a line kept from before (lands=4, no mapgen=) is told from the remixed maps
+// chosen since; a record's line (not the menu's) as before
+TEST("seed line: procedural battle maps the default; the menu's line marked (round 655)")
+{
+    CHECK_EQ(wow::skirmish::DefaultLands, wow::skirmish::ProceduralLands);
+    CHECK_EQ(wow::skirmish::OldDefaultLands, 4);
+    auto four = wow::skirmish::Parse("v3 seed=ABCDEF kind=multiverse sectors=8 lands=4");
+    CHECK(four.has_value());
+    if (!four) return;
+    CHECK(wow::skirmish::Describe(*four, true).find(" mapgen=") != std::string::npos);
+    CHECK(wow::skirmish::Describe(*four).find(" mapgen=") == std::string::npos);
+    auto battle = wow::skirmish::Parse("v2 seed=ABCDEF kind=battle lands=4");
+    CHECK(battle && wow::skirmish::Describe(*battle, true).find(" mapgen=") != std::string::npos);
+    auto back = wow::skirmish::Parse(wow::skirmish::Describe(*four, true));
+    CHECK(back && back->lands == 4);
+}
+
 // (round 648, docs/PROCEDURAL-MAPS.md phase 13, "Make this sector again") sectorseed=: read, cleaned and written back in
 // the sectors' order, only on a made earth with procedural battle maps; a sector's sub-seed changes its map's seed and
 // no other's, and 0 leaves it as it was

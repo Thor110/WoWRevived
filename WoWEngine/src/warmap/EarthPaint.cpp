@@ -341,7 +341,7 @@ namespace wow::warmap
         return broad;
     }
 
-    RiverLayer RiverFlow(const Geography& g, int riverArea, const std::vector<float>* broadIn)
+    RiverLayer RiverFlow(const Geography& g, int riverArea, const std::vector<float>* broadIn, int capitalSector)
     {
         RiverLayer out;
         const int W = g.width, H = g.height;
@@ -364,6 +364,46 @@ namespace wow::warmap
             if (!isLand[i] || acc[i] < a) continue;
             out.flow[i] = acc[i] >= a * 16 ? 3 : acc[i] >= a * 4 ? 2 : 1;
             out.down[i] = to.size() > i ? to[i] : -1;
+        }
+        // (round 656) the capital's river
+        if (capitalSector > 0 && to.size() == n)
+        {
+            size_t start = n;
+            uint32_t most = 0;
+            for (size_t i = 0; i < n; i++)
+                if (isLand[i] && g.labels[i] == capitalSector && acc[i] > most) { most = acc[i]; start = i; }
+            if (start < n)
+            {
+                std::vector<size_t> course{ start };
+                // up its largest branch for twice the sector's breadth (a sector of the mean land's share: its
+                // breadth the root of its pixels), so it rises beyond the home rather than in it
+                uint64_t home = 0;
+                for (size_t i = 0; i < n; i++) home += isLand[i] && g.labels[i] == capitalSector;
+                const size_t length = size_t(2.0 * std::sqrt(double(home))) + 8;
+                for (size_t c = start, steps = 0; steps < length; steps++)
+                {
+                    size_t best = n;
+                    uint32_t bm = 0;
+                    const int cx = int(c % size_t(W)), cy = int(c / size_t(W));
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            const int x = cx + dx, y = cy + dy;
+                            if ((!dx && !dy) || x < 0 || y < 0 || x >= W || y >= H) continue;
+                            const size_t j = size_t(y) * size_t(W) + size_t(x);
+                            if (isLand[j] && to[j] == int32_t(c) && acc[j] > bm) { bm = acc[j]; best = j; }
+                        }
+                    if (best == n) break;
+                    course.push_back(best);
+                    c = best;
+                }
+                for (size_t c = start, steps = 0; steps < n && to[c] >= 0 && isLand[size_t(to[c])]; steps++)
+                {
+                    c = size_t(to[c]);
+                    course.push_back(c);
+                }
+                for (const size_t c : course) { out.flow[c] = 4; out.down[c] = to[c]; }
+            }
         }
         return out;
     }
@@ -814,7 +854,7 @@ namespace wow::warmap
         std::vector<uint8_t> river;
         if (look.riverArea != 0)
         {
-            const RiverLayer layer = RiverFlow(g, look.riverArea < 0 ? BattleRiverArea(g) : look.riverArea, &broad);
+            const RiverLayer layer = RiverFlow(g, look.riverArea < 0 ? BattleRiverArea(g) : look.riverArea, &broad, look.capitalRiver ? g.humanHome : 0);
             river.assign(out.size(), 0);
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)

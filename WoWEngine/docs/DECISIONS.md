@@ -5,6 +5,71 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 656
+
+- **The owner: "Carry London river on"**, and while it was made: "just make sure things are still fairly random, there is just a nice place for the home bases to go". Settled:
+  - the Humans' home's river is the earth's own: the main stream through the home sector (the pixel of it most land
+    drains through), down to the sea and up its largest branch for twice the sector's breadth, marked on the earth's
+    river layer as the capital's river (flow 4); so its course is the earth's drainage, each earth's its own, and the
+    war map draws it where the battle maps carve it;
+  - every battle map its frame crosses (the home's and its neighbours') cuts it nine vertices wide after the land is
+    joined, so the roads bridge it; it meets the next map at their border as the earth's other rivers do;
+  - on the home's map it bends round the base (its course pushed out to the base's reach and a bank of it), so the
+    base has its place on one bank; a home with no earth under it (or no river) has round 654's own river;
+  - a new generator, `mapgen=12`, the new lines' default; `mapgen=1`-`11` make the same maps byte for byte (with no
+    earth under them 12's maps are 11's, pinned so);
+  - the Grampians' ring and the rest kept as they were: nothing more fixed than the homes' places.
+
+## Round 655
+
+- **The owner: "Switch the default"** (asked, with round 654's maps, whether to try `mapgen=11` in the game first or switch the
+  default now). Settled:
+  - the menus' battle maps are procedural (`lands=5`), matching the war map (`landmatch=1`, already its default),
+    for the Skirmish menu's battles and Multiverse earths alike; the remixed maps (`lands=1`-`4`) and the original's
+    (`lands=0`) stay a choice on the menus;
+  - a line without `lands=` still means the original's maps, and a line with `lands=4` still plays remixed maps, so
+    every seed, record, save and replay plays as it did;
+  - the menu's own kept line (the last choices) from before the switch has `lands=4` and no `mapgen=`; it takes the
+    new default once. The menu's line now always carries `mapgen=`, so remixed maps chosen again stay chosen;
+  - the menus' label is "procedural", no longer "procedural (experimental)";
+  - not done first: `mapgen=11` tried in the game, and the survey, match and arena measured again with it (no game
+    files this round); the owner chose to switch now.
+
+## Round 654
+
+- **The owner: "Hills and cliffs first"** (asked, with round 653's maps, whether to switch the default now or go after the originals'
+  big hills and cliffs first). Settled:
+  - a new generator, `mapgen=11`, the new lines' default; `mapgen=1`-`10` make the same maps byte for byte (their
+    hashes unchanged, version 11's pinned);
+  - two to four big hills a map (14-26 vertices across their foot on a map of 200, smaller on a small map; 70-120
+    high), on the highest of 60 places tried and clear of the ways in and the bases; each has a ragged outline and a
+    steep arc on one side, a scarp held through the slope limit, so the map has slopes of 6 and 7 again (no made map
+    had a cell over 4; the originals have 1.1%); the rest of every hill stays climbable;
+  - sea cliffs: land within two vertices of the open sea, where a noise says so (about half the coast), rises
+    30-120 straight from the water, held the same way; not by the ways in or the boats' ways;
+  - every road and building site is cleared of the held ground before the slope limit runs again, so nothing is
+    built on a cliff and every way in is still reachable;
+  - the default stays `lands=4`: the switch is the owner's.
+- **The owner: "I wanted to check we are making sure the HQs for each faction in the multiverses are rendered uniquely and such that they properly depict both the main bases of London and the Martians, the same way the original has a special stepped circle in the grampian mountains and the humans a big river"**; "I was thinking the circular pattern of the grampian mountains could be universal, but it
+  doesn't matter." Settled:
+  - the HQ itself was already the capital's own (London's 278, the Grampians' 830) on every home since round 625; on a
+    made earth the home now also takes the capital's own base plan (London's or the Grampians', the AI.ojd plan with
+    its HQ and the buildings round it), moved so its HQ is where the borrowed map's HQ stood and kept inside that
+    map's sites, each piece set on the ground;
+  - on a procedural map (`mapgen=11`) the Martians' home stands on a level plateau ringed by three steps 28 high
+    (the Grampians' stepped circle), and the Humans' home has a broad river winding past it on its widest side,
+    bridged where the roads cross (London's Thames); the circle stays the Martians' only, as the owner said it
+    doesn't matter;
+  - left: a river on the Human home's map doesn't run on to its neighbours' maps.
+- **The owner: "the original has a bug where if you manage to press a button or have a battle happen before the game over movie appears, you can continue the game after losing london ... this could be an option as well to add to all the games toggles, if losing the main base loses the game, add this. But I was wondering if that bug is still a thing in ours and if so we should prevent it."** Settled:
+  - it was still possible here: the ending waited behind any message box already up, and a battle could still be
+    fought from the war map meanwhile, whose report took its place; now the ending comes first, the queue of
+    messages cleared, and no battle or visit can start once the war is over (from the war map, a box's button or
+    the orders);
+  - an option, `[Modern] "Losing the capital ends the game"` (Modern Gameplay, on by default, as the original): off,
+    the war goes on after a home falls until a side holds no sector and has no units left; in network games it is a
+    match rule, the host's.
+
 ## Round 653
 
 - **The owner: "Improve maps more"** (asked, with round 652's gallery, whether to switch the default now or improve

@@ -138,6 +138,7 @@ menu (command 0x9004, `FrontEnd::ModernGameplay`), laid out as Display Settings'
 | Enemy bases outlast their HQ | `[Modern]` "Enemy bases outlast their HQ" (266) | off | the next battle |
 | Skip briefings | `[Modern]` "Skip briefings" (266) | off | the next battle |
 | Building from the war map | `[Modern]` "Building from the war map" (294) | off | at once |
+| Losing the capital ends the game | `[Modern]` "Losing the capital ends the game" (654) | on | at once (a network game: the host's) |
 
 Below the boxes: Difficulty, Computer player, Carrying (round 564) and **Pods and research** (round 577, command
 0x90C1, `FrontEnd::PodsMenu`), then The default settings. Pods and research holds the pods' rows (before a game:

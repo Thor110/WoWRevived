@@ -1,5 +1,26 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 656): London's river carried on (`mapgen=12`)
+
+(Round 656, the owner: "Carry London river on".) The Humans' home river is the earth's own main stream through the
+home, carried over its neighbours' maps to the sea. Left: `mapgen=11`-`12` tried in the game and measured with the
+game's files (survey, match, arena); slope 5 rarer than the originals'.
+
+## Round 655: procedural battle maps the default
+
+(Round 655, the owner: "Switch the default".) The menus' battle maps are `lands=5 landmatch=1`; old lines and the
+remixed choice as before. Left: `mapgen=11` tried in the game and measured again with the game's files (survey, match,
+arena); slope 5 rarer than the originals'; a home's river not carried on to its neighbours' maps (done round 656).
+
+## Round 654: big hills, sea cliffs, the homes as London and the Grampians (`mapgen=11`)
+
+(Round 654, the owner: "Hills and cliffs first".) Two to four big hills with steep scarps, cliffs on about half the
+open coast, a stepped plateau under the Martians' home and a river past the Humans'; the made earths' homes take the
+capitals' own plans; the game over can't be dodged, and an option keeps the war going after a capital falls. Not yet
+done: the survey, match and arena measured again against the originals (no game files in this round's container),
+and the whole tried in the game. Still left: slope 5 rarer than the originals' (about 1% to their 4%); a home's
+river doesn't run on to its neighbours' maps; the owner's eye and the switch to `lands=5 landmatch=1`.
+
 ## Now (round 653): procedural maps tidier and calmer (`mapgen=10`); the switch is the owner's
 
 (Round 653, the owner: "Improve maps more".) No specks of rock, brown or meadow; fields in larger farmlands; smoother

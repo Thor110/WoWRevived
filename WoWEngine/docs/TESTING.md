@@ -83,6 +83,21 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 656) A new Multiverse game (`mapgen=12`) as either side: on the war map a broad river runs through the
+  Humans' home to the sea. Fight in the home: the river bends round the base, bridged where the roads cross. Fight in
+  a neighbouring sector it crosses: the same river comes in at the edge facing the home and runs on, bridged.
+- [ ] (round 655) Start the game with a WoWRevived.ini whose Skirmish choices were last left on the remixed maps:
+  the Skirmish menu's Battle maps row shows "procedural"; set it to remixed, leave and come back: still remixed. A
+  new Multiverse game's battles are procedural. An old seed line with `lands=4` plays its remixed maps as before.
+- [ ] (round 654) A Multiverse earth with Battle maps: procedural (a new line, so `mapgen=11`): attack a sector: two
+  to four big hills, each with a steep dark side; cliffs along part of the coast; no road, way in or build site on a
+  cliff, and every unit able to reach the bases. Fight at the Martians' home: it stands on a level plateau in three
+  stepped rings, the Grampians' HQ in the middle with the Grampians' base round it. At the Humans' home: a broad
+  river winding past, bridged where the roads cross, London's HQ and base on dry land. An old line with `mapgen=10`
+  makes the same map as before.
+- [ ] (round 654) Lose your home sector with a message box up (new research, a battle report) or while a battle
+  waits: the ending comes at once and no battle can be started after it. With Modern Gameplay, Losing the capital
+  ends the game off: losing the home doesn't end the war; it ends when a side holds no sector and has no units.
 - [ ] (round 653) A Multiverse earth with Battle maps: procedural (a new line, so `mapgen=10`): attack a sector: no
   specks of rock, brown or meadow a few cells across; the fields in a few larger farmlands; the land between the hills
   lying level more often (fewer ripples everywhere); a river of the map's own bending rather than running straight. An
@@ -156,7 +171,7 @@ fixed. "Mouse only" marks what has no key yet.
   as it was. The game in a read-only folder: the war map says the game couldn't be saved, with the folder.
 - [ ] (round 636) The v0.3.5 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "# WoW Engine v0.3.5" and
   "What's new since v0.3.4"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and
-  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 653)" (or later).
+  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 656)" (or later).
 - [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
   research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
   skirmish against the build before).

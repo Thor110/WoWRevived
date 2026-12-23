@@ -1625,8 +1625,9 @@ TEST("procmap: ways in on the main land, railways kept clear and bridged, docks 
     CHECK_EQ(request(1).version, wow::procmap::Version);
     CHECK(wow::procmap::Version >= 3);
     int docks = 0, railBridges = 0, embankments = 0;
-    // (13, 17 and 22 have a town by the sea, so docks; the others' towns stand inland)
-    for (const uint64_t seed : { 1, 2, 3, 4, 5, 13, 17, 22 })
+    // (13, 17 and 22 have a town by the sea, so docks; the others' towns stand inland; round 654, mapgen=11: its hills
+    // move the towns, 15 and 18 the ones by the sea)
+    for (const uint64_t seed : { 1, 2, 3, 4, 5, 13, 15, 17, 18, 22 })
     {
         const wow::procmap::Request q = request(0x5EED642 + seed);
         const wow::procmap::Made a = wow::procmap::Make(q), b = wow::procmap::Make(q);
@@ -1766,10 +1767,12 @@ TEST("procmap: every generator's maps the same bits everywhere; the measures (ro
     }
     // (5-8, rounds 644-647: the same as 4 with no earth under it, their rivers, towns and roads, land cover and railways
     // being the earth's; 9, round 652: broader grasses, larger fields, a look with fields, ragged headlands; 10, round 653: the classes tidied,
-    // smoother hills, rivers that bend)
+    // smoother hills, rivers that bend; 11, round 654: big hills with scarps, sea cliffs; 12, round 656: the earth's
+    // capital river, so with no earth under it the same as 11)
     const std::vector<uint64_t> pinned = { 0x68d20588c64cdcc3ull, 0x0432c64364e181a4ull, 0xcc8c0f1283566fc9ull, 0x179591a520dbf53bull,
                                            0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull,
-                                           0x57f8ec354ea4beeeull, 0x3266714551029d09ull };
+                                           0x57f8ec354ea4beeeull, 0x3266714551029d09ull, 0xb3e3526500166c93ull,
+                                           0xb3e3526500166c93ull };
     CHECK_EQ(got.size(), pinned.size());
     for (size_t i = 0; i < got.size() && i < pinned.size(); i++) CHECK_EQ(got[i], pinned[i]);
     // a measure by hand: a 3 x 3 land, a cell of water, a tree and a building on the dry
@@ -2054,6 +2057,79 @@ TEST("procmap: the classes tidied, the land more level (mapgen=10, round 653)")
         };
         CHECK(level(ten) > level(nine));
         CHECK(make(10).atm == ten.atm);
+    }
+}
+
+// (round 654, mapgen=11, the owner: "Hills and cliffs first"; "the same way the original has a special stepped circle in
+// the grampian mountains and the humans a big river") a few big hills with a scarp of slope 6 and more (no map before
+// had a cell over 4); a Martian home on a level ring stepped down 28 at a time; a Human home with a broad river past
+// its HQ, the HQ dry; mapgen 10 the same with or without a home
+TEST("procmap: big hills, cliffs, and the homes as London and the Grampians (mapgen=11, round 654)")
+{
+    for (const uint64_t seed : { 0x5EED654ull, 0x5EED655ull, 0x5EED656ull })
+    {
+        auto make = [&](int version, int capital) {
+            wow::procmap::Request q;
+            q.seed = seed;
+            q.width = 161;
+            q.height = 161;
+            q.coastal = true;
+            q.version = version;
+            const double cw = q.cell / 65536.0;
+            const int hx = int(80 * cw), hy = int(70 * cw);
+            q.keepDry.push_back({ hx, hy, 4 });
+            q.sites.push_back({ hx, hy, capital == 1 ? 278 : 830 });
+            q.roadEnds.push_back({ hx, hy });
+            q.keepDry.push_back({ int(6 * cw), int(80 * cw), 6 });
+            q.roadEnds.push_back({ int(6 * cw), int(80 * cw) });
+            q.capital = capital;
+            q.capitalX = hx;
+            q.capitalY = hy;
+            q.capitalReach = int(6 * cw);
+            return wow::procmap::Make(q);
+        };
+        auto steepest = [](const wow::procmap::Made& m) {
+            int most = 0;
+            for (uint8_t b : m.atm) if ((b & 15) > 3) most = std::max(most, b >> 4);
+            return most;
+        };
+        const wow::procmap::Made ten = make(10, 0), eleven = make(11, 0);
+        CHECK(steepest(ten) <= 4);
+        CHECK(steepest(eleven) >= 6);
+        CHECK(make(11, 0).atm == eleven.atm);
+        CHECK(make(10, 1).atm == ten.atm);      // (a home is nothing to mapgen 10)
+        // the Grampians: the plateau level, each ring 28 lower than the one inside it (most of the way round: a road
+        // climbing it, or the sea, takes a few places)
+        const wow::procmap::Made mars = make(11, 2);
+        CHECK_EQ(mars.capitalRings, 3);
+        const int W = 161, cx = 80, cy = 70;
+        auto at = [&](const wow::procmap::Made& m, int x, int y) { return int(m.land.heights[size_t(y) * W + size_t(x)]); };
+        const int top = at(mars, cx, cy);
+        CHECK(top > 84);
+        auto round = [&](double r, int want) {
+            int same = 0, dry = 0;
+            for (int k = 0; k < 24; k++)
+            {
+                const double a = 6.283185307179586 * k / 24;
+                const int x = cx + int(std::lround(r * std::cos(a))), y = cy + int(std::lround(r * std::sin(a)));
+                if (!at(mars, x, y)) continue;
+                dry++;
+                same += at(mars, x, y) == want;
+            }
+            return dry ? double(same) / dry : 1.0;
+        };
+        CHECK(round(8.0, top) >= 0.75);
+        const double R0 = 14.0;     // (the reach is 6 cells: the plateau's least, 14)
+        for (int k = 1; k <= 3; k++) CHECK(round(R0 + (k - 1) * 4 + 2, top - 28 * k) >= 0.6);
+        // London: water within 30 vertices of the HQ, the HQ itself dry
+        const wow::procmap::Made london = make(11, 1);
+        CHECK(london.capitalRiver > 100);
+        CHECK(at(london, cx, cy) > 0);
+        bool water = false;
+        for (int y = cy - 30; y <= cy + 30 && !water; y++)
+            for (int x = cx - 30; x <= cx + 30; x++)
+                if (x >= 0 && y >= 0 && x < W && y < W && !at(london, x, y)) { water = true; break; }
+        CHECK(water);
     }
 }
 

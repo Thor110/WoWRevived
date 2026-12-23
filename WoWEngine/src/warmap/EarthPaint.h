@@ -64,6 +64,7 @@ namespace wow::warmap
         // (0 none); four times as many, two pixels wide, sixteen times, three. (Round 644) -1: the battle maps' own
         // (BattleRiverArea), for an earth whose procedural battle maps carry its rivers
         int riverArea = 0;
+        bool capitalRiver = false;      // (round 656, mapgen=12) the Humans' home's river marked as the battle maps carve it
         // (round 645) the earth's towns and roads (TownsOf) drawn: the roads a shade darker than the land, the towns
         // dots of its darkest colour
         bool towns = false;
@@ -106,7 +107,11 @@ namespace wow::warmap
     // them (ReliefLook::riverArea); the procedural battle maps (mapgen=5, landmatch=1) carve them where their frame
     // has them, at BattleRiverArea whatever the war map shows, so a seed line's battle maps don't hang on a setting
     struct RiverLayer { std::vector<uint8_t> flow; std::vector<int32_t> down; };
-    RiverLayer RiverFlow(const Geography& g, int riverArea, const std::vector<float>* broad = nullptr);
+    // (round 656, mapgen=12) capitalSector (the Humans' home): its main stream marked flow 4, the capital's river: from
+    // the pixel of the sector most land drains through, down to the sea and up its largest branch for twice the
+    // sector's breadth, so it runs through the home and over its neighbours; the earth's own
+    // drainage, so each earth's runs its own way
+    RiverLayer RiverFlow(const Geography& g, int riverArea, const std::vector<float>* broad = nullptr, int capitalSector = 0);
     // the area the battle maps' rivers need: a sixth of a sector's land on the average (the earth's land pixels over
     // its sectors), so a battle map has a river or two whatever the earth's size, as the originals have
     int BattleRiverArea(const Geography& g);

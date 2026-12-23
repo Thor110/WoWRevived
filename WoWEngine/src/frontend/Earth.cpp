@@ -377,6 +377,7 @@ namespace wow
             (parsed->mapGen ? parsed->mapGen : procmap::Version) >= 5)
         {
             look.riverArea = -1;
+            look.capitalRiver = (parsed->mapGen ? parsed->mapGen : procmap::Version) >= 12;      // (round 656)
         }
         // (round 645) its towns and roads, (round 646) its land cover and (round 647) its railways, whatever the rivers'
         // setting (the battle maps lay them all the same)

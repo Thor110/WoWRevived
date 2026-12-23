@@ -525,7 +525,31 @@ climb every cell). Measured again: five earths, 1,500 of 1,500 non-site measures
 coast 26.7-35.1 px, relief 0.72-0.83, rivers 640 of 729, roads 1,707 of 1,711; the arena over 36 seeds: 13 battles decided against 17 on the originals, the same result on 30 seeds (25 with mapgen=9) and the same side ahead on 35 (33). Still unlike: the originals'
 few big, steep, shaded hills and their sea cliffs.
 
-| Phase | State after round 653 |
+**Round 654** (the owner: "Hills and cliffs first"; and the homes "the same way the original has a special stepped
+circle in the grampian mountains and the humans a big river"). `mapgen=11`; versions 1-10 unchanged (version 11's hash
+added). Big hills: 2-4 a map, 14-26 vertices across (by the map's size), 70-120 high, on the highest ground clear of
+the ways in and the bases, each with a steep arc whose vertices are held through the slope limit (`hillFixed`, the
+limit's upper envelope keeping the rest climbable). Sea cliffs: land within two vertices of open sea (7 x 7 all
+water), where a noise is over 0.56, raised to 30-120 and held. The held ground is restored after the shores are
+eased and cleared under roads and building sites before they're levelled. The homes (`Request.capital`): the
+Martians' a plateau 84 over its surroundings ringed by three steps 4 vertices wide and 28 high, the Humans' a river
+9 vertices wide on the course with the most land along it, bending past the HQ, carved after the islands are joined
+so the roads bridge it. Measured on 201 x 201 maps without an earth (three seeds): slope 6-7 on 0.5-1.7% of the land
+(the originals 1.1%, mapgen 10 none), slope 5 0.3-2.8% (the originals 4.2%), rock 0.9-5.1%; the ring 3 steps every
+time, the river 1,900-2,100 vertices with one or two bridges. Not measured this round: the survey, the match and the
+arena (they need the game's files, which this round's container hadn't).
+
+**Round 655** (the owner: "Switch the default"). The menus' battle maps are `lands=5` (with `landmatch=1`, its
+default); a line with `lands=4` or no `lands=` plays as before; the menu's kept line from before the switch moves once.
+
+**Round 656** (the owner: "Carry London river on"; "just make sure things are still fairly random"). `mapgen=12`.
+The Humans' home river is the earth's: warmap::RiverFlow marks the main stream through the home (from its pixel of
+most drainage, down to the sea, up the largest branch for twice the sector's breadth) as flow 4; each battle map whose
+frame it crosses cuts it 9 vertices wide after JoinLand (bridged), and the home's map bends it round the base. With no
+earth under a map, 12 is 11 (the same hash). Checked on two generated earths: 66-270 war map pixels over 2-3 sectors,
+each sector's map cut, the HQ dry.
+
+| Phase | State after round 656 |
 |---|---|
 | 0. Toggle, line | **Done.** `lands=5` (0-5), `landmatch=` (0-1, default 1), `mapgen=` (written with every `lands=5` line; a later number reads as this one's) in `Skirmish.h/.cpp` and `SeedKeys.h` (five languages). The earth editor's Battle maps row cycles to "procedural (experimental)" with a "Match the war map: on/off" row under it; the demo page's lands row has it. `BuildBattleMap` makes `maps\mvNN.cls/.atm`, `dat\mvNN.nsb` and the mini-map with `procmap::Make` for 5, `MakeSector` for 1-4 as before. The menus' default stays `lands=4` until phase 16. |
 | 1. Measuring | **First part done.** `--mapgen-survey` measures every original map's look per ground class (its texels and their shares, inside a class and at its borders) into `src/core/ProcLooks.inc` (30 maps; made again byte for byte from the same game). The class shares over the 30 (MAPGEN.md) are what the generator's classes are tuned to. Still to do: `--mapgen-check` scoring a made map against them. Round 643: **done**, `--mapgen-check` compares an earth's made maps with the 30 originals measure by measure (see 4a). |
@@ -540,7 +564,7 @@ few big, steep, shaded hills and their sea cliffs.
 | 10. Scenery | **First pass.** Tree circles (0xD2, a seventh 0xD0) in woods noise on the grasses, away from roads, the ways in and the settlements; about 480 a map, as the originals' about 510. The buildings, lamps, bridges and the towns' and factories' sounds (round 641, phase 8); the docks' (round 642). No walls or fences: the originals have none as scenery. Round 643 (`mapgen=4`): the woods' count by the dry land, 13.8 circles to 1,000 dry cells as on the originals. Round 646 (`mapgen=7`, landmatch): the woods where the earth's land cover has them, a few copses elsewhere. |
 | 11. AI sites | **Done for the ground.** The borrowed sector's sites, kept dry and level (4-cell discs); `mapgen=4` lays no road or paving across them. `--mapgen-check`: 97% of sites usable against the originals' 77%. |
 | 12. Mini-maps | **Done for now.** `procmap::MiniMap`: each pixel the colour the original's mini-map shows that class in most. |
-| 13-16 | 13 **done** (rounds 648-649): "Make this sector again" (`sectorseed=`), the battle map editor checked on procedural maps, procedural maps packed for WoW.exe (Pack for the original game, `--package`) within its limits, dump as a mod carrying them in its line. 15 begun (round 643): each generator's map (`mapgen=1`-`4`; 5-8 with no earth under them, round 647) is pinned whole by hash in `procmap: every generator's maps the same bits everywhere`, run on Windows, macOS and Linux; a network battle's check includes `BattleMap::LandHash` (records and replays unchanged). Earlier tests check `mapgen=2`'s settlements and bridges and `mapgen=3`'s ways in, railways and docks over eight seeds. 14 **done** (round 650): the painting threaded (same bytes), the largest map 0.72 s on four cores, the log timed, no disk cache needed. 16 **prepared** (round 651): the gates measured (above); round 652 (`mapgen=9`) improved the fields, crags and necks the gallery showed and measured again; round 653 (`mapgen=10`) tidied the classes and smoothed the land; the switch is the owner's. 15: versions 9 and 10 pinned too (rounds 652-653). |
+| 13-16 | 13 **done** (rounds 648-649): "Make this sector again" (`sectorseed=`), the battle map editor checked on procedural maps, procedural maps packed for WoW.exe (Pack for the original game, `--package`) within its limits, dump as a mod carrying them in its line. 15 begun (round 643): each generator's map (`mapgen=1`-`4`; 5-8 with no earth under them, round 647) is pinned whole by hash in `procmap: every generator's maps the same bits everywhere`, run on Windows, macOS and Linux; a network battle's check includes `BattleMap::LandHash` (records and replays unchanged). Earlier tests check `mapgen=2`'s settlements and bridges and `mapgen=3`'s ways in, railways and docks over eight seeds. 14 **done** (round 650): the painting threaded (same bytes), the largest map 0.72 s on four cores, the log timed, no disk cache needed. 16 **prepared** (round 651): the gates measured (above); round 652 (`mapgen=9`) improved the fields, crags and necks the gallery showed and measured again; round 653 (`mapgen=10`) tidied the classes and smoothed the land; round 654 (`mapgen=11`) added the big hills, sea cliffs and the capitals; 16 **done** (round 655, the owner: "Switch the default"): the menus' default is `lands=5`. 15: versions 9 and 10 pinned too (rounds 652-653). |
 
 ### 4b. The buildings' measures (`wowdump --mapgen-buildings`, round 641)
 
@@ -584,7 +608,8 @@ cranes 3.0 cells, the dockyards 6.0, the water mills 0.6, the lighthouses 6.3.)
 
 About 37 rounds in all. Milestone E can start in parallel with D once C's class map exists, since painting depends
 only on the classes and heights. The default isn't switched until F; until then `lands=5` is "Procedural
-(experimental)" and the menus' default stays Remixed (`lands=4`) as decided in round 613.
+(experimental)" and the menus' default stays Remixed (`lands=4`) as decided in round 613. (Round 655: switched; the
+label is "procedural".)
 
 ## 6. Risks and open questions
 

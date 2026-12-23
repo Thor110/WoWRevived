@@ -478,6 +478,10 @@ namespace wow
         int battleDead[2] = { 0, 0 };    // vehicles destroyed in the battle just fought, the player's and the other side's
         void SetStatusStrip(bool on) { statusStrip = on; }   // [Modern] "War map status strip"
         void SetUnlimitedBuilding(bool on) { unlimitedBuilding = on; }   // [Modern] "Unlimited building"
+        // (round 654) [Modern] "Losing the home ends the game": 1 (the original's) a side's home taken is the end; 0
+        // the war goes on, and ends when a side holds no sector
+        void SetHomeEndsGame(bool on) { homeEndsGame = on; }
+        bool HomeEndsGame() const { return homeEndsGame; }
         void SetBuiltGroup(int n) { builtGroup = match ? 0 : std::clamp(n, 0, 256); }   // (round 406) [Modern] "Units to a built group"
         // MODERN (update 249, docs/MODERN.md "Bridges stay broken"): with [Modern] "Bridges stay broken" on, the
         // bridges destroyed in a sector's battles are kept (by their place on the battle map) until a construction
@@ -880,6 +884,7 @@ namespace wow
         // skirmish's homes= moved them; a made earth's own)
         bool EndsCampaign(int s, int winner) const
         {
+            if (!homeEndsGame) return false;    // (round 654: then by HoldsNothing, once the sector's settled)
             const int home0 = IsCivilWar(campaign) ? 3 : warmap::Geo().humanHome, home1 = IsCivilWar(campaign) ? 30 : warmap::Geo().martianHome;
             return (winner == 0 && s == home1) || (winner == 1 && s == home0);
         }
@@ -1209,6 +1214,10 @@ namespace wow
                      SceneryFell, SceneryRebuilt, PodCleared };
         // param: a sector, a counter (the object's), or as each event takes it; text: the research events' name
         void RaiseEvent(int event, int param, std::string text = {});
+        // (round 654) the war's end, at once: what waited in the queue (a battle's box above all) never comes first
+        void RaiseEnding(int event, int param);
+        // (round 654) the side (relative: 0 the player's) holds no sector, nothing of it standing anywhere
+        bool HoldsNothing(int side) const;
         void EventEffects(int event, int param);    // (update 282) a network match's, at once
         // Battles (0x41AB00): the sector waiting for its battle (dword_4E9B98), 0 for none
         int pendingBattle = 0;
@@ -1250,6 +1259,7 @@ namespace wow
         // room for the vehicles they make
         // ("Max units in sector" / "Max boats in sector"); moving into a sector still keeps to those
         bool unlimitedBuilding = false;
+        bool homeEndsGame = true;        // (round 654) [Modern] "Losing the home ends the game"
         int builtGroup = 0;     // (round 406) a factory's group size, 0 the type's own (never in a match)
         bool bridgesStayBroken = false;
         bool warMapBuilding = false;                     // [Modern] "Building from the war map" (update 294)

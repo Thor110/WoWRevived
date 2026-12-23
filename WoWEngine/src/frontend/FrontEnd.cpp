@@ -1206,13 +1206,14 @@ namespace wow
     // Display Settings' boxes are. "Upgraded buildings in battle" is in Modern Options too.
     namespace
     {
-        struct ModernOption { const char* name; bool on; int text; };
+        struct ModernOption { const char* name; bool on; int text; int tip = 0; };    // (tip 0: text + TipOffset)
         const ModernOption GameplayRows[] = {
             { "Upgraded buildings in battle", true, enginetext::UpgradedBuildings },
             { "Unlimited building", false, enginetext::UnlimitedBuilding },
             { "Building from the war map", false, enginetext::WarMapBuilding }, // (update 294)
             { "Enemy bases outlast their HQ", false, enginetext::KeepBuildings }, // (update 266)
             { "Skip briefings", false, enginetext::SkipBriefings },              // (update 266)
+            { "Losing the capital ends the game", true, enginetext::HomeEnds, enginetext::HomeEndsTip },   // (round 654)
         };
     }
 
@@ -1228,7 +1229,7 @@ namespace wow
                 ApplyModernOptions();
             });
             m->SetLastText("  " + res.String(o.text));    // (two spaces before, as the game's own boxes' captions)
-            m->SetLastTip(res.String(o.text + enginetext::TipOffset));
+            m->SetLastTip(res.String(o.tip ? o.tip : o.text + enginetext::TipOffset));
         }
         // (round 595, TASKLIST B1) [Modern] "Battle order": contested sectors fought in the order the editor set
         m->AddCheck(0, ini.GetBool("Modern", "Battle order", true), [this](Button& b) {
@@ -1578,6 +1579,7 @@ namespace wow
             map->SetUpgradedInBattle(ini.GetBool("Modern", "Upgraded buildings in battle", true));
             map->SetStatusStrip(ini.GetBool("Modern", "War map status strip", false));
             map->SetUnlimitedBuilding(ini.GetBool("Modern", "Unlimited building", false));
+            map->SetHomeEndsGame(ini.GetBool("Modern", "Losing the capital ends the game", true));     // (round 654)
             map->SetBuiltGroup(networkGame ? 0 : ini.GetInt("Modern", "Units to a built group", 0));   // (round 406)
             map->SetCarrying(Carriers());     // (round 564)
             map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false));
@@ -1968,9 +1970,10 @@ namespace wow
     // original sector it borrows (warmap::LandOf), so it takes that sector's plans, not those of the original sector
     // that happens to share its number (sector 12 of a made earth borrowing London's map had sector 12's plan put into
     // the Thames). Nothing changes on the original earth.
-    static void ByLand(std::map<int, std::vector<WarMap::AiSite>>& sites, std::map<int, std::vector<WarMap::AiSite>> (&factionSites)[2])
+    static void ByLand(std::map<int, std::vector<WarMap::AiSite>>& sites, std::map<int, std::vector<WarMap::AiSite>> (&factionSites)[2], int computerFaction)
     {
         if (!warmap::Geo().generated) return;
+        const std::map<int, std::vector<WarMap::AiSite>> original[2] = { factionSites[0], factionSites[1] };
         auto byLand = [](const std::map<int, std::vector<WarMap::AiSite>>& original) {
             std::map<int, std::vector<WarMap::AiSite>> out;
             for (int s = 1; s <= warmap::Count(); s++)
@@ -1980,6 +1983,54 @@ namespace wow
         sites = byLand(sites);
         factionSites[0] = byLand(factionSites[0]);
         factionSites[1] = byLand(factionSites[1]);
+        // (round 654, the owner: "making sure the HQs for each faction in the multiverses are rendered uniquely and such
+        // that they properly depict both the main bases of London and the Martians ... As they have different setups and
+        // pieces that need properly copying and using") a made earth's home takes its capital's own base: London's plan
+        // (sector 30's, Parliament first) in the Humans' home, the Grampians' (sector 3's, the Martian Base first) in the
+        // Martians', moved so its HQ stands where the borrowed map's own command building stood, each piece kept within
+        // the borrowed map's sites spread a quarter wider (the battle's set-up fits each to its ground, WarMap::FitSite;
+        // a procedural map is made round them). A home that borrows its capital's own map keeps it as it is.
+        for (int f = 0; f < 2; f++)
+        {
+            const int home = f == 0 ? warmap::Geo().humanHome : warmap::Geo().martianHome, capLand = f == 0 ? 30 : 3;
+            if (home < 1 || home > warmap::Count() || warmap::LandOf(home) == capLand) continue;
+            auto cap = original[f].find(capLand);
+            if (cap == original[f].end() || cap->second.empty()) continue;
+            const int land = warmap::LandOf(home);
+            int x0 = 1 << 30, y0 = 1 << 30, x1 = -(1 << 30), y1 = -(1 << 30);
+            for (int g = 0; g < 2; g++)
+                if (auto it = original[g].find(land); it != original[g].end())
+                    for (const WarMap::AiSite& a : it->second)
+                        if (a.x && a.y) { x0 = std::min<int>(x0, a.x); y0 = std::min<int>(y0, a.y); x1 = std::max<int>(x1, a.x); y1 = std::max<int>(y1, a.y); }
+            if (x1 < x0) continue;      // (no sites at all on the borrowed map: nowhere known to be dry)
+            const int padX = (x1 - x0) / 8 + 64, padY = (y1 - y0) / 8 + 64;
+            x0 = std::max(32, x0 - padX); y0 = std::max(32, y0 - padY); x1 += padX; y1 += padY;
+            // where the HQ goes: the borrowed plan's command building, else its first site, else the sites' middle
+            const int post = f == 0 ? deploy::HumanHq(land) : deploy::MartianHq(land);
+            int ax = (x0 + x1) / 2, ay = (y0 + y1) / 2;
+            if (auto it = original[f].find(land); it != original[f].end() && !it->second.empty())
+            {
+                const WarMap::AiSite* at = &it->second.front();
+                for (const WarMap::AiSite& a : it->second) if (a.type == post && a.x && a.y) { at = &a; break; }
+                if (at->x && at->y) { ax = at->x; ay = at->y; }
+            }
+            const int capital = f == 0 ? 278 : 830;
+            const WarMap::AiSite* hq = &cap->second.front();
+            for (const WarMap::AiSite& a : cap->second) if (a.type == capital) { hq = &a; break; }
+            const int dx = ax - hq->x, dy = ay - hq->y;
+            std::vector<WarMap::AiSite> plan;
+            for (WarMap::AiSite a : cap->second)
+            {
+                if (!a.x || !a.y) continue;
+                a.x = int16_t(std::clamp(a.x + dx, x0, x1)); a.y = int16_t(std::clamp(a.y + dy, y0, y1));
+                if (a.type >= 451 && a.type <= 456) { a.x2 = int16_t(std::clamp(a.x2 + dx, x0, x1)); a.y2 = int16_t(std::clamp(a.y2 + dy, y0, y1)); }
+                plan.push_back(a);
+            }
+            SDL_Log("Multiverse: sector %d, the %s' home, takes %s base (%d pieces) round %d,%d on sector %d's map", home,
+                    f == 0 ? "Humans" : "Martians", f == 0 ? "London's" : "the Grampians'", int(plan.size()), ax, ay, land);
+            factionSites[f][home] = plan;
+            if (f == computerFaction) sites[home] = std::move(plan);
+        }
     }
 
     // (round 490, docs/MODERN.md "AI editor") the AI editor's AI.ojd used in the game being edited, as StartWarMap reads
@@ -1993,7 +2044,7 @@ namespace wow
         AiRead read;
         try { read = ReadAi(aiData, AiMultiplier(simHuman), OtherHuman(map->CampaignKind(), simHuman) ? 0 : 1); }
         catch (const std::exception& e) { SDL_Log("AI editor: %s", e.what()); return false; }
-        ByLand(read.sites, read.factionSites);
+        ByLand(read.sites, read.factionSites, OtherHuman(map->CampaignKind(), simHuman) ? 0 : 1);
         AiEdits values;
         for (const auto& [name, field] : WarMap::AiTweakFields()) values.tweaks[name] = map->Tweaks().*field;
         values.weights = read.weights;
@@ -2169,7 +2220,7 @@ namespace wow
             }
             catch (const std::exception& e) { SDL_Log("AI.ojd: %s", e.what()); }
         }
-        ByLand(sites, factionSites);
+        ByLand(sites, factionSites, OtherHuman(campaign, netMatch ? netMatch->setup.hostHuman != 0 : res.Human()) ? 0 : 1);
         // the save read exactly, so it can be written again; failing that, read as before (and not saved)
         std::optional<SaveFile> exact;
         try { exact = SaveFile::Parse(data); }
@@ -2201,6 +2252,7 @@ namespace wow
         }
         map->SetStatusStrip(ini.GetBool("Modern", "War map status strip", false)); // the same
         map->SetUnlimitedBuilding(ini.GetBool("Modern", "Unlimited building", false)); // the same (update 246)
+        map->SetHomeEndsGame(ini.GetBool("Modern", "Losing the capital ends the game", true));     // (round 654)
         map->SetBuiltGroup(networkGame ? 0 : ini.GetInt("Modern", "Units to a built group", 0));   // (round 406)
         map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false)); // the same (update 249)
         // (round 581, V034-PLAN.md 5.13) the map's own scenery kept fallen, and rebuilt; not in a network match (the
@@ -3967,8 +4019,10 @@ namespace wow
                         {
                             static std::string riversOf;
                             static warmap::RiverLayer rivers;
-                            const std::string key = geo.line + "/" + std::to_string(geo.width) + "x" + std::to_string(geo.height);
-                            if (riversOf != key) { rivers = warmap::RiverFlow(geo, warmap::BattleRiverArea(geo)); riversOf = key; }
+                            // (round 656, mapgen=12) with the capital's river through the Humans' home
+                            const int capital = (playingEarth->mapGen ? playingEarth->mapGen : procmap::Version) >= 12 ? geo.humanHome : 0;
+                            const std::string key = geo.line + "/" + std::to_string(geo.width) + "x" + std::to_string(geo.height) + "/" + std::to_string(capital);
+                            if (riversOf != key) { rivers = warmap::RiverFlow(geo, warmap::BattleRiverArea(geo), nullptr, capital); riversOf = key; }
                             procmap::AddRivers(frame, rivers.flow, rivers.down, geo.width, geo.height);
                         }
                         // (round 645, mapgen=6) and its towns and roads
@@ -4094,6 +4148,30 @@ namespace wow
                             }
                             if (!sites.empty()) q.roadEnds.push_back({ sites.front().x, sites.front().y });
                         }
+                        // (round 654, mapgen=11) a side's home made as its capital: London's river past the Humans' HQ,
+                        // the Grampians' stepped ring under the Martians' (its HQ the capital's site the home's plan has,
+                        // FrontEnd's ByLand and WarMap::SkirmishBase; the reach its base's farthest site)
+                        if (!skirmishLand)
+                            for (int f = 0; f < 2; f++)
+                            {
+                                if (b.sector != (f == 0 ? geo.humanHome : geo.martianHome)) continue;
+                                const std::vector<WarMap::AiSite> sites = map->FactionSitesIn(f, b.sector);
+                                if (sites.empty()) continue;
+                                const int capitalType = f == 0 ? 278 : 830, post = f == 0 ? 58 : 120;
+                                const WarMap::AiSite* hq = &sites.front();
+                                for (const WarMap::AiSite& a : sites) if (a.type == capitalType) { hq = &a; break; }
+                                if (hq->type != capitalType)
+                                    for (const WarMap::AiSite& a : sites) if (a.type == post) { hq = &a; break; }
+                                int reach = 0;
+                                for (const WarMap::AiSite& a : sites)
+                                    if (a.x && a.y) reach = std::max(reach, int(std::lround(std::hypot(double(a.x - hq->x), double(a.y - hq->y)))));
+                                q.capital = f + 1;
+                                q.capitalX = hq->x;
+                                q.capitalY = hq->y;
+                                q.capitalReach = reach;
+                                SDL_Log("Multiverse: sector %d is the %s' home, made as %s round %d,%d (its base %d world units across)", b.sector,
+                                        f == 0 ? "Humans" : "Martians", f == 0 ? "London (a broad river past it)" : "the Grampians (a stepped ring)", hq->x, hq->y, reach * 2);
+                            }
                         procmap::Made m = procmap::Make(q);
                         if (m.cls.empty()) throw std::runtime_error("nothing made");
                         char mini[48];

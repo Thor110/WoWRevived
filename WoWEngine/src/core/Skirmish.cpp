@@ -174,7 +174,9 @@ namespace wow::skirmish
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
         if (s.kind == Kind::Battle && (s.lands || all)) out += " lands=" + std::to_string(s.lands);
         if (s.kind == Kind::Battle && s.lands && s.mapGrow != 100) out += " mapgrow=" + std::to_string(s.mapGrow);     // (round 570)
-        if (s.kind == Kind::Battle && s.lands == ProceduralLands) out += " mapgen=" + std::to_string(s.mapGen ? s.mapGen : procmap::Version);   // (round 640)
+        // (round 640) the generator with a procedural map; (round 655) the menu's line always, so a line kept from before
+        // the default became procedural (none) is told from one where the remixed maps were chosen since
+        if (s.kind == Kind::Battle && (s.lands == ProceduralLands || all)) out += " mapgen=" + std::to_string(s.mapGen ? s.mapGen : procmap::Version);
         if (s.kind == Kind::Battle && (s.carryFliers || s.carryBoats))     // (round 574)
             out += " carry=" + std::to_string(s.carryFliers) + ":" + std::to_string(s.carryBoats);
         if (s.kind == Kind::Battle && s.sides != 2) out += " sides=" + std::to_string(s.sides);    // (round 552)
@@ -214,6 +216,7 @@ namespace wow::skirmish
                 out += " mapgen=" + std::to_string(s.mapGen ? s.mapGen : procmap::Version);
                 if (!s.sectorSeeds.empty()) out += " sectorseed=" + s.sectorSeeds;     // (round 648)
             }
+            else if (all) out += " mapgen=" + std::to_string(s.mapGen ? s.mapGen : procmap::Version);     // (round 655, as above)
             if (s.rails) out += " rails=" + std::to_string(s.rails);       // (round 611)
             if (!s.moves.empty()) out += " moves=" + s.moves;
             if (!s.cut.empty()) out += " cut=" + s.cut;

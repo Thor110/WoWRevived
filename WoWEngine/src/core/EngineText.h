@@ -292,7 +292,8 @@ namespace wow::enginetext
         KyEveryHeading, KyEveryTip,                                                                           // 2691-2692 (round 633)
         SaveFailed,                                                                                           // 2693 (round 637)
         EeLandsProcedural, EeLandMatch,                                                                       // 2694-2695 (round 640)
-        Last = 2695,
+        HomeEnds, HomeEndsTip,                                                                                // 2696-2697 (round 654)
+        Last = 2697,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1232,7 +1233,7 @@ namespace wow::enginetext
         { KyEveryHeading, { "Every key", "Toutes les touches", "Alle Tasten", "Tutti i tasti", "Todas las teclas" } },   // (round 633)
         { KyEveryTip, { "Each key the game uses, moved to any key, mouse or pad button: it acts as that key everywhere, menus and editors too. Left click and Right click make a key click.", "Chaque touche du jeu, déplacée sur n'importe quelle touche, bouton de souris ou de manette : elle agit partout, menus et éditeurs compris. Clic gauche et Clic droit font cliquer une touche.", "Jede Taste des Spiels, auf eine beliebige Taste, Maus- oder Padtaste gelegt: sie wirkt überall, auch in Menüs und Editoren. Linksklick und Rechtsklick lassen eine Taste klicken.", "Ogni tasto del gioco, spostato su qualsiasi tasto, pulsante del mouse o del pad: agisce ovunque, anche nei menu e negli editor. Clic sinistro e Clic destro fanno cliccare un tasto.", "Cada tecla del juego, movida a cualquier tecla, botón del ratón o del mando: actúa en todas partes, menús y editores incluidos. Clic izquierdo y Clic derecho hacen que una tecla haga clic." } },   // (round 633)
         { SaveFailed, { "The game couldn't be saved (%s): the folder may be read-only. Move the game to a folder you can write to.", "La partie n'a pas pu être sauvegardée (%s) : le dossier est peut-être en lecture seule. Déplacez le jeu dans un dossier où vous pouvez écrire.", "Das Spiel konnte nicht gespeichert werden (%s): der Ordner ist vielleicht schreibgeschützt. Verschieben Sie das Spiel in einen beschreibbaren Ordner.", "Impossibile salvare la partita (%s): la cartella potrebbe essere di sola lettura. Sposta il gioco in una cartella scrivibile.", "No se pudo guardar la partida (%s): puede que la carpeta sea de solo lectura. Mueve el juego a una carpeta en la que se pueda escribir." } },   // (round 637)
-        { EeLandsProcedural, { "procedural (experimental)", "procédurales (essai)", "prozedural (Test)", "procedurali (prova)", "procedurales (prueba)" } },   // (round 640)
+        { EeLandsProcedural, { "procedural", "procédurales", "prozedural", "procedurali", "procedurales" } },   // (round 640; round 655 the default, no longer "experimental")
         { EeLandMatch, { "Match the war map: %s", "Comme la carte de guerre : %s", "Wie die Kriegskarte: %s", "Come la mappa di guerra: %s", "Como el mapa de guerra: %s" } },   // (round 640)
         { KyWalkHeading, { "Walk about's keys", "Touches de la promenade", "Tasten zum Umhergehen", "Tasti della passeggiata", "Teclas del paseo" } },   // (round 632)
         { KyDrawHeading, { "The earth drawing's keys", "Touches du dessin de la Terre", "Tasten der Erdzeichnung", "Tasti del disegno della Terra", "Teclas del dibujo de la Tierra" } },   // (round 632)
@@ -1719,6 +1720,13 @@ namespace wow::enginetext
         { DesignedBy, { "Designed by %s", "Conçu par %s", "Entworfen von %s", "Ideato da %s", "Diseñado por %s" } },
         { AutoResolve, { "Auto Resolve Battle", "Résolution automatique", "Schlacht automatisch entscheiden", "Risolvi automaticamente", "Resolver automáticamente" } },
         { CdMusicVolume, { "CD Music Volume", "Volume de la musique CD", "CD-Musiklautstärke", "Volume musica CD", "Volumen de la música del CD" } },
+        { HomeEnds, { "Losing the capital ends the game", "Perdre la capitale finit la partie", "Hauptstadt verloren, Spiel verloren", "Perdere la capitale chiude la partita", "Perder la capital acaba la partida" } },
+        { HomeEndsTip, {
+            "On: a side whose home sector (London, the Grampians, or a made earth's) is taken loses at once, as in the original, and nothing can be fought after it. Off: the war goes on until a side holds no sector.",
+            "Activé : un camp dont le secteur d'origine (Londres, les Grampians ou celui d'une terre créée) est pris perd aussitôt, comme dans l'original, et plus rien ne peut être combattu ensuite. Désactivé : la guerre continue jusqu'à ce qu'un camp ne tienne plus aucun secteur.",
+            "An: Eine Seite, deren Heimatsektor (London, die Grampians oder der einer erzeugten Erde) genommen wird, verliert sofort, wie im Original, und danach kann nichts mehr gekämpft werden. Aus: Der Krieg geht weiter, bis eine Seite keinen Sektor mehr hält.",
+            "Attivo: uno schieramento il cui settore d'origine (Londra, i Grampiani o quello di una terra creata) viene preso perde subito, come nell'originale, e dopo non si può più combattere. Disattivo: la guerra continua finché uno schieramento non tiene più alcun settore.",
+            "Activado: un bando cuyo sector de origen (Londres, los Grampianos o el de una tierra creada) es tomado pierde en el acto, como en el original, y después no se puede librar nada. Desactivado: la guerra sigue hasta que un bando no tenga ningún sector." } },
         { SkipBriefings, { "Skip briefings", "Passer les briefings", "Einsatzbesprechungen überspringen", "Salta i briefing", "Omitir las sesiones informativas" } },
         { SkipBriefings + TipOffset, {
             "Goes straight from the war map into a battle and straight back afterwards, without the briefing and debriefing screens.",

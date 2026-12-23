@@ -8,6 +8,51 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-656 (round 656, v0.3.5 update 656)
+
+London's river carried on (the owner: "Carry London river on").
+
+- **The Humans' home river** is now one of the earth's own rivers: the main stream through the home sector, broad,
+  running down to the sea and upstream beyond the home, so it crosses the neighbouring sectors' battle maps too and
+  meets each map at its edge. The war map shows it.
+- **Still random**: its course follows each earth's own land, so every earth's runs its own way; near the home it
+  bends round the base, which stands on one bank.
+- Bridges where the roads cross it, on every map it runs through.
+- A new generator, `mapgen=12`, for new seed lines; a line with `mapgen=11` or earlier makes the same map as before.
+- Underneath: a test on two generated earths; version 12 pinned.
+
+## WoWEngine-update-655 (round 655, v0.3.5 update 655)
+
+Procedural battle maps are now the default (the owner: "Switch the default").
+
+- **New games** on the Skirmish menu (battles and Multiverse earths) use procedural battle maps that follow the war
+  map, with the round 654 hills, cliffs and capitals. The remixed maps and the original's are still on the menu's
+  Battle maps row.
+- **Your last choices**: if you last played with the old default (remixed maps), the menu moves you to procedural
+  once; choose remixed again and it stays.
+- **Old seeds** play exactly as before: a line with `lands=4` (or none) keeps its maps.
+- The menu's row says "procedural" rather than "procedural (experimental)".
+- Underneath: a test; the menu's kept line now always carries `mapgen=`.
+
+## WoWEngine-update-654 (round 654, v0.3.5 update 654)
+
+Big hills and sea cliffs on procedural battle maps (the owner: "Hills and cliffs first"), the homes shaped like London and the Grampians,
+and the game over that couldn't be dodged.
+
+- **Big hills**: two to four a map, each with a steep, shaded scarp on one side, as on the originals; the rest of
+  every hill still climbable, and every road and building site kept off the scarps.
+- **Sea cliffs**: about half of the coast rises steeply out of the open sea; the ways in and the boats' ways stay
+  open.
+- **The homes**: on a procedural map the Martians' home stands on a level plateau in three stepped rings (the
+  Grampians' circle), and a broad river winds past the Humans' home, with bridges where the roads cross (London's
+  river). On a Multiverse earth the homes take London's and the Grampians' own base plans round their capital HQs.
+  A new generator, `mapgen=11`, for new seed lines; a line with `mapgen=10` or earlier makes the same map as before.
+- **Game over can't be dodged**: in the original, a button pressed or a battle fought before the losing movie let
+  the war go on after London fell. Now the ending comes at once and nothing can be started after it.
+- **Losing the capital ends the game** (Game Options, Modern Gameplay, on by default): off, the war goes on after a
+  home falls, until a side holds nothing at all.
+- Underneath: a test for the hills, cliffs, ring and river; version 11 pinned; nothing yet tried in the game.
+
 ## WoWEngine-update-653 (round 653, v0.3.5 update 653)
 
 Procedural battle maps made tidier and calmer (the owner: "Improve maps more"). A new generator, `mapgen=10`, for new

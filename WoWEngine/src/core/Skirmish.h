@@ -26,8 +26,9 @@ namespace wow::skirmish
     // what a line without builders= plays), the menu's 10
     constexpr int OldBuilders = 100, DefaultBuilders = 10;
     // (round 613, the owner: "make battle maps default too") the menus' battle maps: made from the seed with new
-    // villages (lands=4); a line without lands= still means the original's maps, so every older seed plays as it did
-    constexpr int DefaultLands = 4;
+    // villages (lands=4); a line without lands= still means the original's maps, so every older seed plays as it did.
+    // (round 655, the owner: "Switch the default") procedural (lands=5, matching the war map), the remixed 4 a choice
+    constexpr int DefaultLands = 5, OldDefaultLands = 4;
     // (round 640) the most lands= can be: 5 procedural (docs/PROCEDURAL-MAPS.md)
     constexpr int MaxLands = 5, ProceduralLands = 5;
 

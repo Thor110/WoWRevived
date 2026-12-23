@@ -145,6 +145,7 @@ namespace wow
         case game::BattleSuspend: ToggleSuspend(a); break;
         case game::MapBattle:
             // (update 282) the battle box answered by either player: the battle waiting, or the box's sector
+            if (ending) break;      // (round 654: none once the war is over)
             if (!pendingBattle) pendingBattle = a;
             if (!pendingBattle) break;
             battleSector = pendingBattle;

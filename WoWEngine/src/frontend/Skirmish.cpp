@@ -150,6 +150,10 @@ namespace wow
         if (line.find("builders=") == std::string::npos) s.builders = skirmish::DefaultBuilders;
         // (round 613, the owner: "make battle maps default too") the same for lands=: made battle maps
         if (line.find("lands=") == std::string::npos) s.lands = skirmish::DefaultLands;
+        // (round 655, the owner: "Switch the default") the menu's line kept from before procedural maps were the
+        // default (its lands= the old default, no mapgen=, which the menu's line has carried since) takes the new
+        // one, once: chosen again on the menu, the remixed maps stay
+        else if (s.lands == skirmish::OldDefaultLands && line.find("mapgen=") == std::string::npos) s.lands = skirmish::DefaultLands;
         return s;
     }
 

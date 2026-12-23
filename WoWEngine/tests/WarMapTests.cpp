@@ -2100,6 +2100,68 @@ TEST("warmap: an earth's land cover (round 646)")
     CHECK(wow::warmap::CoverOf(*g) == a);
 }
 
+// (round 656, mapgen=12, the owner: "Carry London river on"; "just make sure things are still fairly random") the
+// earth's capital river: the main stream through the Humans' home (flow 4), one course running on to the sea, the
+// earth's other rivers as they were; carried on to every battle map whose frame it crosses, cut there as the Thames
+// (the home's base on dry land), and a map of mapgen 11 made as before
+TEST("warmap: the capital's river through the Humans' home and over its neighbours' maps (round 656)")
+{
+    for (const uint64_t seed : { 0x4F2A91C300002ull, 0x13572468ABCDull })
+    {
+        wow::warmap::EarthSettings es;
+        es.seed = seed;
+        es.sectors = 20;
+        const auto g = wow::warmap::GenerateEarth(es);
+        CHECK(g->humanHome > 0);
+        const int area = wow::warmap::BattleRiverArea(*g);
+        const wow::warmap::RiverLayer plain = wow::warmap::RiverFlow(*g, area), with = wow::warmap::RiverFlow(*g, area, nullptr, g->humanHome);
+        std::set<int> crossed;
+        size_t home = 0, four = 0;
+        for (size_t i = 0; i < with.flow.size(); i++)
+        {
+            if (with.flow[i] != 4) { CHECK_EQ(with.flow[i], plain.flow[i]); continue; }
+            four++;
+            crossed.insert(g->labels[i]);
+            home += g->labels[i] == g->humanHome;
+            // each runs on to the next of the course, or into the sea
+            const int32_t d = with.down[i];
+            CHECK(d >= 0);
+            if (d >= 0) CHECK(with.flow[size_t(d)] == 4 || g->labels[size_t(d)] == 0);
+        }
+        CHECK(home > 0);
+        CHECK(four > 40);
+        CHECK(crossed.size() >= 2);     // (the home and at least one neighbour)
+        // the battle maps: every sector it crosses has the Thames cut, the home's HQ dry
+        for (const int sector : crossed)
+        {
+            wow::procmap::Request q;
+            q.seed = 0x5EED656ull + uint64_t(sector);
+            q.width = 129;
+            q.height = 129;
+            q.coastal = true;
+            q.frame = wow::procmap::FrameOf(g->labels, g->relief, g->width, g->height, sector, 1.0);
+            wow::procmap::AddRivers(q.frame, with.flow, with.down, g->width, g->height);
+            const double cw = q.cell / 65536.0;
+            const int hx = int(64 * cw), hy = int(64 * cw);
+            if (sector == g->humanHome)
+            {
+                q.sites.push_back({ hx, hy, 278 });
+                q.keepDry.push_back({ hx, hy, 4 });
+                q.capital = 1;
+                q.capitalX = hx;
+                q.capitalY = hy;
+                q.capitalReach = int(8 * cw);
+            }
+            q.version = 12;
+            const wow::procmap::Made m = wow::procmap::Make(q);
+            CHECK(m.capitalRiver > 0);
+            if (sector == g->humanHome) CHECK(m.land.heights[size_t(64) * 129 + 64] > 0);
+            q.version = 11;
+            if (sector != g->humanHome) CHECK_EQ(wow::procmap::Make(q).capitalRiver, 0);
+        }
+    }
+}
+
 // (round 647, docs/PROCEDURAL-MAPS.md phase 2) an earth's railways: the same every time, only between neighbouring
 // sectors the seed links, every point on land, each from one sector's chief place to the other's, none at rails=0 and
 // all the neighbours at rails=100

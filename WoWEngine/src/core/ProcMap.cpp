@@ -687,6 +687,65 @@ namespace wow::procmap
                 }
         }
 
+        // (mapgen=11, round 654, the owner: "Hills and cliffs first") a few big hills, as the originals' few tall, steep,
+        // shaded ones: 2-4 a map, each 14-26 vertices across its foot and 70-120 high, on the highest of 60 places tried
+        // (so a matched map's hills stand where the war map's relief is high) clear of the ways in and the bases and the
+        // edges; their flanks as steep as vehicles climb (LimitSlopes keeps them so), but on one side, a third of the way
+        // round, a scarp three vertices across, slope 6 and 7, crags (class 9 by its slope) no unit is asked to climb.
+        // hillFixed marks that scarp, held as it is by LimitSlopes
+        std::vector<uint8_t> hillFixed;
+        int bigHills = 0;
+        if (q.version >= 11)
+        {
+            hillFixed.assign(e.size(), 0);
+            const int count = 2 + int(Mix(seed ^ 0xB16Bull) % 3);
+            std::vector<std::array<double, 3>> made;
+            for (int k = 0; k < count; k++)
+            {
+                const uint64_t hz = Mix(seed ^ (0xB16C0ull + uint64_t(k)));
+                // (their size by the map's: the originals' are about 200 vertices across; a small map's hills smaller)
+                const double scale = std::clamp(std::min(W, H) / 200.0, 0.5, 1.3);
+                const double R = (14.0 + Unit(hz) * 12.0) * scale, P = 70.0 + Unit(Mix(hz)) * 50.0;
+                int bx = -1, by = -1;
+                double best = -1;
+                for (int t = 0; t < 60; t++)
+                {
+                    const uint64_t z = Mix(hz ^ (uint64_t(t) << 20));
+                    const double margin = R + 8 * scale;
+                    const int x = int(margin + Unit(z) * (W - 2 * margin)), y = int(margin + Unit(Mix(z)) * (H - 2 * margin));
+                    if (x < 0 || y < 0 || x >= W || y >= H || !L.heights[V(x, y)]) continue;
+                    bool clear = true;
+                    for (const auto& [kx, ky] : keepAt) if (std::hypot(double(x - kx), double(y - ky)) < R + 14 * scale) { clear = false; break; }
+                    for (const auto& o : made) if (std::hypot(x - o[0], y - o[1]) < R + o[2] + 6) { clear = false; break; }
+                    if (!clear) continue;
+                    if (e[V(x, y)] > best) { best = e[V(x, y)]; bx = x; by = y; }
+                }
+                if (bx < 0) continue;
+                made.push_back({ double(bx), double(by), R });
+                bigHills++;
+                const double steepAt = Unit(Mix(hz ^ 0x57EEull)) * 6.283185307179586;
+                for (int y = std::max(0, int(by - R - 2)); y <= std::min(H - 1, int(by + R + 2)); y++)
+                    for (int x = std::max(0, int(bx - R - 2)); x <= std::min(W - 1, int(bx + R + 2)); x++)
+                    {
+                        const size_t i = V(x, y);
+                        if (!L.heights[i]) continue;
+                        const double dx = x - bx, dy = y - by, d = std::hypot(dx, dy), a = std::atan2(dy, dx);
+                        // the outline ragged by a noise round it; the steep side a third of the way round, its ends eased
+                        const double rag = 0.82 + 0.3 * Fbm(hz ^ 0x4A6ull, std::cos(a) * 2.0 + 7.0, std::sin(a) * 2.0 + 7.0, 2);
+                        const double edge = R * rag;
+                        double off = std::fabs(std::remainder(a - steepAt, 6.283185307179586));
+                        const double wa = std::clamp((1.05 - off) / 0.35, 0.0, 1.0);
+                        const double ws = (P / 15.0) * (1.0 - wa) + 3.0 * wa;     // the flank's width
+                        const double u = std::clamp((edge - d) / ws, 0.0, 1.0);
+                        if (u <= 0) continue;
+                        const double top = 0.88 + 0.12 * Fbm(hz ^ 0x70Bull, x / 6.0, y / 6.0, 2);
+                        const double lift = P * (u * u * (3 - 2 * u)) * (u >= 1.0 ? top : 1.0);
+                        L.heights[i] = uint8_t(std::clamp(L.heights[i] + lift, 3.0, 240.0));
+                        if (wa > 0.5 && d > edge - ws - 1.5 && d < edge + 1.5) hillFixed[i] = 1;
+                    }
+            }
+        }
+
         std::vector<uint8_t> riverV(e.size(), 0), keepV(e.size(), 0), boatV(e.size(), 0), roadC(size_t(CW) * size_t(CH), 0);
         // ---- phase 5: the boats' ways in, sea joined to the edge ----
         auto wetDisc = [&](int vx, int vy, int r) {
@@ -702,6 +761,59 @@ namespace wow::procmap
             const int sx = dm == dl ? -1 : dm == dr ? 1 : 0, sy = sx ? 0 : dm == dt ? -1 : 1;
             for (int x = vx, y = vy; x >= 0 && y >= 0 && x < W && y < H; x += sx, y += sy) wetDisc(x, y, 2);
             wetDisc(vx, vy, 5);
+        }
+        // ---- (mapgen=11, round 654) a Martian home as the Grampians: the base on a level ring stepped down to the land ----
+        // (the owner: "the same way the original has a special stepped circle in the grampian mountains and the humans a
+        // big river") the plateau 4 vertices wider than the base's sites reach (14 at least, a quarter of the map at
+        // most), then three rings each 4 vertices across, each 28 lower (slope 5 across a step, which vehicles climb),
+        // the land round it eased into the last over 8 vertices. Held by LimitSlopes as they are (hillFixed), kept from
+        // the rivers and woods (keepV); the sea under it left the sea
+        const auto toV = [&](int wx, int wy) { return toVertex(wx, wy); };
+        if (q.version >= 11 && q.capital == 2)
+        {
+            if (hillFixed.empty()) hillFixed.assign(e.size(), 0);
+            const auto [cx, cy] = toV(q.capitalX, q.capitalY);
+            const double reach = q.capitalReach / cellWorld;
+            const double R0 = std::clamp(reach + 4.0, 14.0, std::min(W, H) / 4.0);
+            constexpr int Rings = 3;
+            constexpr double Wd = 4.0, Step = 28.0;
+            const double Rout = R0 + Rings * Wd;
+            double sum = 0;
+            int n = 0;
+            for (int y = std::max(0, int(cy - Rout - 7)); y <= std::min(H - 1, int(cy + Rout + 7)); y++)
+                for (int x = std::max(0, int(cx - Rout - 7)); x <= std::min(W - 1, int(cx + Rout + 7)); x++)
+                {
+                    const double d = std::hypot(double(x - cx), double(y - cy));
+                    if (d > Rout && d <= Rout + 6 && L.heights[V(x, y)]) { sum += L.heights[V(x, y)]; n++; }
+                }
+            const double base = std::clamp(n ? sum / n : 20.0, 8.0, 200.0 - Rings * Step);
+            for (int y = std::max(0, int(cy - Rout - 9)); y <= std::min(H - 1, int(cy + Rout + 9)); y++)
+                for (int x = std::max(0, int(cx - Rout - 9)); x <= std::min(W - 1, int(cx + Rout + 9)); x++)
+                {
+                    const size_t i = V(x, y);
+                    const double d = std::hypot(double(x - cx), double(y - cy));
+                    uint8_t& hv = L.heights[i];
+                    if (d <= R0)
+                    {
+                        hv = uint8_t(base + Rings * Step);
+                        hillFixed[i] = 1;
+                        keepV[i] = 1;
+                    }
+                    else if (d <= Rout)
+                    {
+                        if (!hv) continue;
+                        const int k = std::min(Rings, int(std::ceil((d - R0) / Wd)));
+                        hv = uint8_t(base + (Rings - k) * Step);
+                        hillFixed[i] = 1;
+                        keepV[i] = 1;
+                    }
+                    else if (d <= Rout + 8 && hv)
+                    {
+                        const double t = (d - Rout) / 8.0;
+                        hv = uint8_t(std::clamp(base * (1 - t) + hv * t, 3.0, 255.0));
+                    }
+                }
+            m.capitalRings = Rings;
         }
         // ---- the places kept dry and gentle: the ways in, the bases' sites ----
         for (const Request::Keep& k : q.keepDry)
@@ -725,6 +837,11 @@ namespace wow::procmap
                 }
         }
         stage("heights");
+        // (mapgen=12, round 656) the earth's capital river (flow 4, warmap::RiverFlow's capitalSector: the main stream
+        // through the Humans' home, to the sea and up its widest branch), cut after the land is joined (below), as the
+        // home's own was in round 654, so the roads bridge it on every map it crosses
+        struct Reach { double ax, ay, bx, by, half; };
+        std::vector<Reach> thames;
         // ---- phase 5: rivers, down the land from a height to the water or an edge ----
         // (mapgen=5, round 644, phase 2) matching the war map: the earth's own rivers where the frame has them (and no
         // others), each pixel's river a reach to the pixel it runs on to, carved wider downstream and wandering a
@@ -732,7 +849,6 @@ namespace wow::procmap
         if (q.version >= 5 && matched)
         {
             const Frame& f = q.frame;
-            struct Reach { double ax, ay, bx, by, half; };
             std::vector<Reach> reaches;
             auto vxOf = [&](double px) { return (px + 0.5) / f.width * (W - 1); };
             auto vyOf = [&](double py) { return (py + 0.5) / f.height * (H - 1); };
@@ -748,7 +864,8 @@ namespace wow::procmap
                         const double half = flow >= 3 ? 3.4 : flow == 2 ? 2.4 : 1.6;
                         double bx = x, by = y;
                         if (const int d = f.riverWay[i]) { bx += RiverDx[d - 1]; by += RiverDy[d - 1]; }
-                        reaches.push_back({ vxOf(x), vyOf(y), vxOf(bx), vyOf(by), half });
+                        if (q.version >= 12 && flow >= 4) thames.push_back({ vxOf(x), vyOf(y), vxOf(bx), vyOf(by), 4.5 });
+                        else reaches.push_back({ vxOf(x), vyOf(y), vxOf(bx), vyOf(by), half });
                         if (seen[i]) continue;
                         // a river: its pixels joined (eight ways)
                         m.rivers++;
@@ -969,7 +1086,66 @@ namespace wow::procmap
         }
         stage("rivers and necks");
         // ---- the shapes made fit to play: one land, banks eased, climbable, drawable ----
+        // (mapgen=11, round 654) sea cliffs: the heights before the banks are eased, so a stretch of coast can keep them
+        const std::vector<uint8_t> unEased = q.version >= 11 ? L.heights : std::vector<uint8_t>{};
         landmaker::EaseShores(L);
+        // (mapgen=11) the held ground (the hills' scarps, a home's ring) not eased: EaseShores knows nothing held
+        if (q.version >= 11 && !hillFixed.empty())
+            for (size_t i = 0; i < hillFixed.size(); i++)
+                if (hillFixed[i] && L.heights[i]) L.heights[i] = std::max(L.heights[i], unEased[i]);
+        int cliffCells = 0;
+        if (q.version >= 11 && q.coastal)
+        {
+            // the open sea: water with only water (and no river) seven vertices across round it
+            std::vector<uint8_t> open(e.size(), 0);
+            for (int y = 3; y < H - 3; y++)
+                for (int x = 3; x < W - 3; x++)
+                {
+                    bool all = true;
+                    for (int yy = y - 3; yy <= y + 3 && all; yy++)
+                        for (int xx = x - 3; xx <= x + 3; xx++) if (L.heights[V(xx, yy)] || riverV[V(xx, yy)]) { all = false; break; }
+                    open[V(x, y)] = all;
+                }
+            // the land a vertex or two from it (8 ways), on about two fifths of the coast by a noise along it, kept 16
+            // vertices from the ways in, the bases and the boats' ways in: the land behind kept at its own height (at
+            // least 30) to the water's edge, a cliff face of slope 6 and up, held as it is
+            std::vector<uint8_t> nearKeepV(e.size(), 0);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                    if (keepV[V(x, y)] || boatV[V(x, y)])
+                        for (int yy = std::max(0, y - 16); yy <= std::min(H - 1, y + 16); yy += 4)
+                            for (int xx = std::max(0, x - 16); xx <= std::min(W - 1, x + 16); xx += 4) nearKeepV[V(xx, yy)] = 1;
+            auto nearKept = [&](int x, int y) {
+                for (int yy = std::max(0, y - 3); yy <= std::min(H - 1, y + 3); yy++)
+                    for (int xx = std::max(0, x - 3); xx <= std::min(W - 1, x + 3); xx++) if (nearKeepV[V(xx, yy)]) return true;
+                return false;
+            };
+            if (hillFixed.empty()) hillFixed.assign(e.size(), 0);
+            for (int y = 1; y < H - 1; y++)
+                for (int x = 1; x < W - 1; x++)
+                {
+                    const size_t i = V(x, y);
+                    if (!L.heights[i]) continue;
+                    int seaAt = 0;
+                    for (int r = 1; r <= 2 && !seaAt; r++)
+                        for (int yy = std::max(0, y - r); yy <= std::min(H - 1, y + r) && !seaAt; yy++)
+                            for (int xx = std::max(0, x - r); xx <= std::min(W - 1, x + r); xx++)
+                                if (!L.heights[V(xx, yy)] && !riverV[V(xx, yy)])
+                                {
+                                    // a water vertex of the open sea's, or beside it
+                                    bool sea = false;
+                                    for (int y2 = std::max(0, yy - 3); y2 <= std::min(H - 1, yy + 3) && !sea; y2++)
+                                        for (int x2 = std::max(0, xx - 3); x2 <= std::min(W - 1, xx + 3); x2++) if (open[V(x2, y2)]) { sea = true; break; }
+                                    if (sea) { seaAt = r; break; }
+                                }
+                    if (!seaAt) continue;
+                    if (Fbm(seed ^ 0xC11Full, x / 22.0, y / 22.0, 2) < 0.56 || nearKept(x, y)) continue;
+                    const uint8_t want = uint8_t(std::clamp<int>(std::max<int>(unEased[i], 30 + int(Fbm(seed ^ 0xC120ull, x / 9.0, y / 9.0, 2) * 30.0)), 30, 120));
+                    L.heights[i] = std::max(L.heights[i], want);
+                    hillFixed[i] = 1;
+                    cliffCells++;
+                }
+        }
         L.atm.assign(size_t(CW) * size_t(CH), 4);
         auto wetCell = [&](int x, int y) { return !L.heights[V(x, y)] && !L.heights[V(x + 1, y)] && !L.heights[V(x, y + 1)] && !L.heights[V(x + 1, y + 1)]; };
         auto redoAtm = [&]() {
@@ -978,7 +1154,130 @@ namespace wow::procmap
         };
         redoAtm();
         m.joined = landmaker::JoinLand(L);
-        landmaker::LimitSlopes(L);
+        // ---- (mapgen=11, round 654) a Human home as London: a broad river past the capital ----
+        // The Thames' width (nine vertices), on the side of the HQ its base reaches least toward (of 16 ways round), its
+        // near bank five vertices past the base's farthest site that way, so the base stands on one bank with the HQ by
+        // the water; across the map edge to edge, bending away from the base either side as the Thames round
+        // Westminster. A matched map's river there may not go on onto its neighbours' (a capital's own). Cut once the
+        // land is joined (JoinLand), so it parts the land as the Thames does: the roads cross it on bridges (or fords)
+        // below, not on JoinLand's causeways.
+        // (mapgen=12, round 656, the owner: "Carry London river on"; "just make sure things are still fairly random,
+        // there is just a nice place for the home bases to go") on a map matching its earth the Thames is the earth's
+        // own (its course the earth's drainage, so each earth's its own), carried on over every map it crosses; on the
+        // home's map it bends round the base (each point of its course within the base's reach and a bank of it pushed
+        // out to that distance, none within 16 vertices of the map's edge, where a neighbour's map carries it on)
+        if (q.version >= 12 && !thames.empty())
+        {
+            std::vector<Reach> course = thames;
+            if (q.capital == 1)
+            {
+                const auto [hx, hy] = toVertex(q.capitalX, q.capitalY);
+                const double clear = q.capitalReach / cellWorld + 2.0 + 4.5 + 4.0;
+                auto push = [&](double& px, double& py) {
+                    const double edge = std::clamp(std::min({ px, py, W - 1 - px, H - 1 - py }) / 16.0 - 1.0, 0.0, 1.0);
+                    const double dx = px - hx, dy = py - hy, d = std::hypot(dx, dy);
+                    if (d >= clear || edge <= 0) return;
+                    const double ux = d > 1e-6 ? dx / d : 1.0, uy = d > 1e-6 ? dy / d : 0.0;
+                    px += (hx + ux * clear - px) * edge;
+                    py += (hy + uy * clear - py) * edge;
+                };
+                for (Reach& R : course) { push(R.ax, R.ay); push(R.bx, R.by); }
+            }
+            std::vector<double> dist(e.size(), 1e9);
+            for (const Reach& R : course)
+            {
+                const double pad = R.half + 7.0;
+                const int x0 = std::max(0, int(std::floor(std::min(R.ax, R.bx) - pad))), x1 = std::min(W - 1, int(std::ceil(std::max(R.ax, R.bx) + pad)));
+                const int y0 = std::max(0, int(std::floor(std::min(R.ay, R.by) - pad))), y1 = std::min(H - 1, int(std::ceil(std::max(R.ay, R.by) + pad)));
+                const double dx = R.bx - R.ax, dy = R.by - R.ay, len2 = dx * dx + dy * dy;
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        // shaken a little, as the other rivers (none at the edges)
+                        const double edge = std::clamp(std::min({ x, y, W - 1 - x, H - 1 - y }) / 16.0, 0.0, 1.0);
+                        const double sx = x + (Fbm(seed ^ 0x5177ull, x / 11.0, y / 11.0, 3) - 0.5) * 3.0 * edge;
+                        const double sy = y + (Fbm(seed ^ 0x5178ull, x / 11.0, y / 11.0, 3) - 0.5) * 3.0 * edge;
+                        const double t = len2 > 0 ? std::clamp(((sx - R.ax) * dx + (sy - R.ay) * dy) / len2, 0.0, 1.0) : 0.0;
+                        const double out = std::hypot(R.ax + dx * t - sx, R.ay + dy * t - sy) - R.half;
+                        double& dv = dist[V(x, y)];
+                        if (out < dv) dv = out;
+                    }
+            }
+            for (size_t i = 0; i < e.size(); i++)
+            {
+                if (keepV[i] || dist[i] >= 7.0) continue;
+                uint8_t& hv = L.heights[i];
+                if (dist[i] <= 0) { if (hv || !riverV[i]) m.capitalRiver++; hv = 0; riverV[i] = 1; }
+                else if (hv) hv = uint8_t(std::min<double>(hv, 5.0 + dist[i] * 6.0));
+            }
+        }
+        else if (q.version >= 11 && q.capital == 1)
+        {
+            const auto [hx, hy] = toVertex(q.capitalX, q.capitalY);
+            const double reach = q.capitalReach / cellWorld + 2.0;
+            std::vector<std::pair<double, double>> base;
+            for (const auto& st : q.sites)
+            {
+                const auto [sx, sy] = toVertex(st[0], st[1]);
+                if (std::hypot(double(sx - hx), double(sy - hy)) <= reach) base.push_back({ double(sx), double(sy) });
+            }
+            constexpr double Half = 4.5;
+            // each way scored by the land a strip 24 vertices wide along the river's course has (so it runs through the
+            // land, not along a coast cutting a sliver off), less a little for the farther bank
+            double bestD = 1e9, bestScore = -1e9, nx = 0, ny = 0;
+            const int first = int(Mix(seed ^ 0x7A3E5ull) % 16);
+            for (int k = 0; k < 16; k++)
+            {
+                const double a = 6.283185307179586 * ((first + k) % 16) / 16.0, ux = std::cos(a), uy = std::sin(a);
+                double D = 8.0;
+                for (const auto& [sx, sy] : base) D = std::max(D, (sx - hx) * ux + (sy - hy) * uy + 6.0);
+                const double px = hx + ux * (D + Half), py = hy + uy * (D + Half);
+                if (px < Half + 3 || py < Half + 3 || px > W - Half - 4 || py > H - Half - 4) continue;
+                int dry = 0, all = 0;
+                for (double t = -(W + H); t <= W + H; t += 3)
+                    for (double o = -12; o <= 12; o += 4)
+                    {
+                        const int x = int(std::lround(px - uy * t + ux * o)), y = int(std::lround(py + ux * t + uy * o));
+                        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+                        all++;
+                        if (L.heights[V(x, y)] && !riverV[V(x, y)]) dry++;
+                    }
+                const double score = (all ? double(dry) / all : 0.0) - D / 400.0;
+                if (score > bestScore + 1e-9) { bestScore = score; bestD = D; nx = ux; ny = uy; }
+            }
+            if (bestD < 1e8)
+            {
+                const double cx0 = hx + nx * (bestD + Half), cy0 = hy + ny * (bestD + Half), ux = -ny, uy = nx;
+                const double phase = Unit(Mix(seed ^ 0x7A3E6ull)) * 6.283185307179586;
+                std::vector<double> dist(e.size(), 1e9);
+                const double reachOut = Half + 7.0;
+                for (double t = -(W + H); t <= W + H; t += 0.5)
+                {
+                    // away from the base near it, winding either way farther off (the Thames' loops)
+                    const double ramp = std::min(1.0, std::fabs(t) / 25.0);
+                    const double bend = 8.0 * ramp * ramp + 9.0 * std::sin(t / 21.0 + phase) * std::min(1.0, std::max(0.0, std::fabs(t) - 20.0) / 20.0);
+                    const double px = cx0 + ux * t + nx * bend, py = cy0 + uy * t + ny * bend;
+                    if (px < -reachOut || py < -reachOut || px > W + reachOut || py > H + reachOut) continue;
+                    for (int y = std::max(0, int(py - reachOut)); y <= std::min(H - 1, int(py + reachOut) + 1); y++)
+                        for (int x = std::max(0, int(px - reachOut)); x <= std::min(W - 1, int(px + reachOut) + 1); x++)
+                        {
+                            const double d = std::hypot(x - px, y - py);
+                            double& dv = dist[V(x, y)];
+                            if (d < dv) dv = d;
+                        }
+                }
+                for (size_t i = 0; i < e.size(); i++)
+                {
+                    if (keepV[i] || dist[i] >= reachOut) continue;
+                    uint8_t& hv = L.heights[i];
+                    if (dist[i] <= Half) { if (hv || !riverV[i]) m.capitalRiver++; hv = 0; riverV[i] = 1; }
+                    else if (hv) hv = uint8_t(std::min<double>(hv, 5.0 + (dist[i] - Half) * 6.0));
+                }
+                if (m.capitalRiver) m.rivers++;
+            }
+        }
+        // (mapgen=11) the big hills' scarps, the capital's ring and the sea cliffs held as they are
+        landmaker::LimitSlopes(L, q.version >= 11 && !hillFixed.empty() ? &hillFixed : nullptr);
         landmaker::FitDrawable(L, L.heightScale, L.rowStep);
 
         stage("fitted");
@@ -1089,7 +1388,17 @@ namespace wow::procmap
                         for (int dy = 0; dy <= 1; dy++)
                             for (int dx = 0; dx <= 1; dx++) { uint8_t& hv = L.heights[V(x + dx, y + dy)]; hv = std::max<uint8_t>(hv, 3); }
             // its ground made level across: a corner differs from the road's other corners by at most a little
-            landmaker::LimitSlopes(L);
+            // (mapgen=11: the hills' scarps, the ring and the cliffs held still, but where a road crosses them)
+            if (q.version >= 11 && !hillFixed.empty())
+            {
+                for (int y = 0; y < CH; y++)
+                    for (int x = 0; x < CW; x++)
+                        if (roadC[C(x, y)])
+                            for (int dy = 0; dy <= 1; dy++)
+                                for (int dx = 0; dx <= 1; dx++) hillFixed[V(x + dx, y + dy)] = 0;
+                landmaker::LimitSlopes(L, &hillFixed);
+            }
+            else landmaker::LimitSlopes(L);
         }
 
         stage("roads");
@@ -1770,7 +2079,17 @@ namespace wow::procmap
                     for (int x = std::max(0, int(p.x - p.r - 1)); x <= std::min(CW - 1, int(p.x + p.r + 1)); x++)
                         if (!settleC[C(x, y)] && std::hypot(x + 0.5 - p.x, y + 0.5 - p.y) <= p.r + 1) settleC[C(x, y)] = 1;
             }
-            landmaker::LimitSlopes(L);
+            // (mapgen=11: held as above, but under the settlements' ground)
+            if (q.version >= 11 && !hillFixed.empty())
+            {
+                for (int y = 0; y < CH; y++)
+                    for (int x = 0; x < CW; x++)
+                        if (settleC[C(x, y)])
+                            for (int dy = 0; dy <= 1; dy++)
+                                for (int dx = 0; dx <= 1; dx++) hillFixed[V(x + dx, y + dy)] = 0;
+                landmaker::LimitSlopes(L, &hillFixed);
+            }
+            else landmaker::LimitSlopes(L);
         }
 
         stage("settlements");
