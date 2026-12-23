@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 653): procedural maps tidier and calmer (`mapgen=10`); the switch is the owner's
+
+(Round 653, the owner: "Improve maps more".) No specks of rock, brown or meadow; fields in larger farmlands; smoother
+land with more level ground; rivers that bend; versions 1-9 unchanged. Measured again (the survey in range, the match
+as before, the arena over 36 seeds: 13 battles decided against 17 on the originals, the same result on 30 seeds (25 with mapgen=9) and the same side ahead on 35 (33)). Still unlike the originals: their few big, steep, shaded hills and sea cliffs. Left: the owner's
+eye and the switch to `lands=5 landmatch=1`.
+
 ## Now (round 652): procedural maps nearer the originals (`mapgen=9`); the switch is the owner's
 
 (Round 652, the owner: "Improve maps first".) Fields in large blocks of their own colour, broader patches of grass,

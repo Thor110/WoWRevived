@@ -5,6 +5,32 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 653
+
+- **The owner: "Improve maps more"** (asked, with round 652's gallery, whether to switch the default now or improve
+  the maps further). Settled:
+  - a new generator, `mapgen=10`, the new lines' default; `mapgen=1`-`9` make the same maps byte for byte (their
+    hashes unchanged, version 10's pinned);
+  - measured first, against the 30 originals: their rock lies in outcrops (a median of 11 cells), their fields in a
+    few large farmlands (a median of about 1,000 cells, 0.05 pieces to 1,000 land cells), brown and meadow in few
+    pieces; mapgen 9's rock came in specks (a median of 4 cells, a quarter of it in pieces under 20), its fields in
+    pieces of about 90 (ten times as many), brown with 15% in specks. And their land: a third of it level (slope 0),
+    a twentieth steep (5-7); mapgen 9's a ninth level, nothing over 4;
+  - the classes tidied after they're laid: a piece of rock or the impassable under 8 cells, brown or meadow under
+    16, farmland (fields and ploughland together) under 150, becomes the land round it (the commonest of its
+    neighbours); a hole of grass, brown or meadow inside farmland under 150 becomes fields; the ways in and the towns'
+    ground left as they are. Fields' pieces now a median of about 200 cells, rock's 10, brown's 32;
+  - the land smoother: the hills in three octaves of noise (not five), a third of the fine detail, the heights through
+    a gentle curve (t^1.4) so the low ground lies flatter; level ground 16% from 11%. Tried and dropped: soft terraces
+    (they drew contour lines over every hillside) and a steeper slope limit (the limit is what keeps every cell
+    climbable for vehicles, so it stays); a curve of t^1.7 left a few maps flatter than any original (slope 0.4);
+  - the map's own rivers bend more (the meander's noise finer and stronger: the smoother land gave them fewer bends
+    to follow, and one ran ruler-straight); the earth's rivers wander up to four and a half vertices, not one and a
+    half, but not at the map's edges, where a neighbour's map carries them on;
+  - what is still unlike the originals: their few big hills with steep, shaded sides and cliffs by the sea; the
+    made maps' relief is the war map's, gentler and spread out. The default stays `lands=4`: the switch is the
+    owner's.
+
 ## Round 652
 
 - **The owner: "Improve maps first"** (asked whether to switch the default to procedural maps now or first improve

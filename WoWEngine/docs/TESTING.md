@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 653) A Multiverse earth with Battle maps: procedural (a new line, so `mapgen=10`): attack a sector: no
+  specks of rock, brown or meadow a few cells across; the fields in a few larger farmlands; the land between the hills
+  lying level more often (fewer ripples everywhere); a river of the map's own bending rather than running straight. An
+  old line with `mapgen=9` makes the same map as before.
 - [ ] (round 652) A Multiverse earth with Battle maps: procedural (a new line, so `mapgen=9`): attack a sector and look
   over the map: the fields in large blocks, each mostly one colour; the grasses in broad patches; where the war map
   tints the sector as rock, the crags stand up as ridges; a way in from the sea reached by a winding neck of varying
@@ -152,7 +156,7 @@ fixed. "Mouse only" marks what has no key yet.
   as it was. The game in a read-only folder: the war map says the game couldn't be saved, with the folder.
 - [ ] (round 636) The v0.3.5 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "# WoW Engine v0.3.5" and
   "What's new since v0.3.4"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and
-  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 652)" (or later).
+  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 653)" (or later).
 - [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
   research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
   skirmish against the build before).

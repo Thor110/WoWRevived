@@ -1765,10 +1765,11 @@ TEST("procmap: every generator's maps the same bits everywhere; the measures (ro
         CHECK(v[wow::procmap::MWater] > 0.0);
     }
     // (5-8, rounds 644-647: the same as 4 with no earth under it, their rivers, towns and roads, land cover and railways
-    // being the earth's; 9, round 652: broader grasses, larger fields, a look with fields, ragged headlands)
+    // being the earth's; 9, round 652: broader grasses, larger fields, a look with fields, ragged headlands; 10, round 653: the classes tidied,
+    // smoother hills, rivers that bend)
     const std::vector<uint64_t> pinned = { 0x68d20588c64cdcc3ull, 0x0432c64364e181a4ull, 0xcc8c0f1283566fc9ull, 0x179591a520dbf53bull,
                                            0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull,
-                                           0x57f8ec354ea4beeeull };
+                                           0x57f8ec354ea4beeeull, 0x3266714551029d09ull };
     CHECK_EQ(got.size(), pinned.size());
     for (size_t i = 0; i < got.size() && i < pinned.size(); i++) CHECK_EQ(got[i], pinned[i]);
     // a measure by hand: a 3 x 3 land, a cell of water, a tree and a building on the dry
@@ -1994,6 +1995,66 @@ TEST("procmap: crags raised on rock, broader patches (mapgen=9, round 652)")
     CHECK(c9 < c8);                 // broader patches
     CHECK(nine.classCells[8] + nine.classCells[9] > 0);
     CHECK(make(9).atm == nine.atm); // the same each time
+}
+
+// (round 653, mapgen=10, the owner: "Improve maps more") the classes tidied as the originals': no piece of rock smaller
+// than 8 cells, of brown or meadow than 16, of farmland (fields and ploughland) than 150 unless it holds a way in;
+// and the land more level than mapgen=9's (the originals' a third level)
+TEST("procmap: the classes tidied, the land more level (mapgen=10, round 653)")
+{
+    for (const uint64_t seed : { 0x5EED653ull, 0x5EED654ull, 0x5EED655ull })
+    {
+        auto make = [&](int version) {
+            wow::procmap::Request q;
+            q.seed = seed;
+            q.width = 129;
+            q.height = 129;
+            q.coastal = true;
+            q.version = version;
+            return wow::procmap::Make(q);
+        };
+        const wow::procmap::Made nine = make(9), ten = make(10);
+        const int CW = 128, CH = 128;
+        auto groupOf = [](int k) { return k == 8 || k == 9 ? 1 : k == 6 || k == 14 ? 2 : k == 7 ? 3 : k == 15 ? 4 : 0; };
+        auto smallest = [&](const wow::procmap::Made& m, int group) {
+            std::vector<int> seen(size_t(CW) * size_t(CH), 0);
+            int least = 1 << 30;
+            for (size_t s0 = 0; s0 < seen.size(); s0++)
+            {
+                if (seen[s0] || groupOf(m.atm[s0] & 15) != group) continue;
+                std::vector<size_t> st{ s0 };
+                seen[s0] = 1;
+                int n = 0;
+                while (!st.empty())
+                {
+                    const size_t c = st.back();
+                    st.pop_back();
+                    n++;
+                    const int x = int(c % CW), y = int(c / CW);
+                    for (const auto& [dx, dy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                    {
+                        const int ax = x + dx, ay = y + dy;
+                        if (ax < 0 || ay < 0 || ax >= CW || ay >= CH) continue;
+                        const size_t j = size_t(ay) * CW + size_t(ax);
+                        if (!seen[j] && groupOf(m.atm[j] & 15) == group) { seen[j] = 1; st.push_back(j); }
+                    }
+                }
+                least = std::min(least, n);
+            }
+            return least;
+        };
+        CHECK(smallest(ten, 1) >= 8);
+        CHECK(smallest(ten, 3) >= 16);
+        CHECK(smallest(ten, 4) >= 16);
+        auto level = [&](const wow::procmap::Made& m) {
+            int flat = 0, land = 0;
+            for (uint8_t b : m.atm)
+                if ((b & 15) > 3) { land++; flat += (b >> 4) == 0; }
+            return double(flat) / std::max(1, land);
+        };
+        CHECK(level(ten) > level(nine));
+        CHECK(make(10).atm == ten.atm);
+    }
 }
 
 // (round 651, phase 16's gates) the match measure: a map made matching its frame agrees with it, the same map against

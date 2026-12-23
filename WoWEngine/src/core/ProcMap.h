@@ -28,12 +28,13 @@ namespace wow::procmap
 {
     // the version of the generator's rules (the seed line's mapgen=): a change that makes another map from the same
     // line raises it, and a line keeps the number it was played with (docs/PROCEDURAL-MAPS.md phase 15)
-    constexpr int Version = 9;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
+    constexpr int Version = 10;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
                                    // round 643: 4, the build sites clear of roads, the woods as dense as the originals';
                                    // round 644: 5, the earth's own rivers where the war map has them;
                                    // round 645: 6, the earth's towns and roads; round 646: 7, the earth's land cover; round 647: 8, the earth's railways;
                                    // round 652: 9, fields each in a colour of its own and larger, the land cover in broader
-                                   // patches, crags raised where the earth is rock, headlands ragged, necks that wander)
+                                   // patches, crags raised where the earth is rock, headlands ragged, necks that wander;
+                                   // round 653: 10, the classes tidied: no specks of rock, brown or meadow, fields in farmlands)
 
     // a ground class's look: up to 16 texels and each one's share in 65,536ths (the commonest first; the shares add
     // up to 65,536 when count isn't 0)

@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-653 (round 653, v0.3.5 update 653)
+
+Procedural battle maps made tidier and calmer (the owner: "Improve maps more"). A new generator, `mapgen=10`, for new
+seed lines; a line with `mapgen=9` or earlier makes the same map as before.
+
+- **No specks**: rock under 8 cells, brown or meadow under 16 and fields under 150 become the ground round them, and
+  small holes of grass inside fields become fields, so the fields gather into larger farmlands and the rock into
+  outcrops, as on the originals.
+- **Smoother land**: the hills rounder and the low ground flatter, so there's level ground between the hills rather
+  than ripples everywhere (16% of the land level, from 11%; the originals 30%).
+- **Rivers bend**: a map's own rivers meander more, and the war map's rivers wander further across the battle map
+  (but meet the next map at its edge as before).
+- Measured: five earths x 30 sectors, every measure but the build sites within the 30 originals' range; the match
+  with the war map as before (land 88.7-92.4%, coast 26.7-35.1 px, relief 0.72-0.83); the arena over 36 seeds: 13 battles decided against 17 on the originals, the same result on 30 seeds (25 with mapgen=9) and the same side ahead on 35 (33).
+- Underneath: a test; version 10 pinned.
+
 ## WoWEngine-update-652 (round 652, v0.3.5 update 652)
 
 Procedural battle maps made to look more like the originals before they become the default (the owner: "Improve maps

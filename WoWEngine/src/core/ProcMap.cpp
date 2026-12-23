@@ -596,8 +596,11 @@ namespace wow::procmap
             for (int x = 0; x < W; x++)
             {
                 const double fx = double(x) / (W - 1), fy = double(y) / (H - 1);
-                const double hills = Fbm(seed ^ 0x1A2Dull, x / 52.0, y / 52.0, 5);
-                const double detail = Fbm(seed ^ 0xDE7Aull, x / 14.0, y / 14.0, 3);
+                // (mapgen=10, round 653) smoother: the hills in three octaves, not five, and a third of the detail, so
+                // the land between the hills lies level as the originals' does rather than rippling everywhere
+                const bool smooth10 = q.version >= 10;
+                const double hills = Fbm(seed ^ 0x1A2Dull, x / 52.0, y / 52.0, smooth10 ? 3 : 5);
+                const double detail = smooth10 ? 0.5 + (Fbm(seed ^ 0xDE7Aull, x / 14.0, y / 14.0, 3) - 0.5) / 3.0 : Fbm(seed ^ 0xDE7Aull, x / 14.0, y / 14.0, 3);
                 const double ragged = (Fbm(seed ^ 0xC0A5ull, x / 18.0, y / 18.0, 4) - 0.5) * 0.55;
                 double h0, wet;
                 if (matched)
@@ -634,7 +637,14 @@ namespace wow::procmap
         if (hi <= lo) { lo = 0; hi = 1; }
         L.heights.assign(e.size(), 0);
         for (size_t i = 0; i < e.size(); i++)
-            if (landness[i] > 0.5) L.heights[i] = uint8_t(std::clamp(4.0 + (e[i] - lo) / (hi - lo) * 140.0 * std::min(1.0, (landness[i] - 0.5) * 6.0 + 0.15), 3.0, 255.0));
+            if (landness[i] > 0.5)
+            {
+                // (mapgen=10, round 653) the height through a curve: the low ground flatter and the hills steeper, as
+                // the originals' (a third of their land level, a twentieth steeper than mapgen 9 ever was)
+                const double t = (e[i] - lo) / (hi - lo);
+                const double shaped = q.version >= 10 ? std::pow(std::clamp(t, 0.0, 1.0), 1.4) : t;
+                L.heights[i] = uint8_t(std::clamp(4.0 + shaped * 140.0 * std::min(1.0, (landness[i] - 0.5) * 6.0 + 0.15), 3.0, 255.0));
+            }
         // (mapgen=9, round 652) crags: where the earth's cover is rock, ridges raised up to 80 above the land (the
         // originals' rock stands on a few tall, steep ridges; the cover's rock had been painted flat), the cover's rock
         // blurred over ten vertices so a ridge rises from its foot rather than from a pixel's edge
@@ -777,8 +787,17 @@ namespace wow::procmap
                     const auto& here = blocks[size_t(y / B) * size_t(BW) + size_t(x / B)];
                     if (here.empty() || keepV[V(x, y)]) continue;
                     // the place looked at, shaken by up to a vertex and a half so the river wanders
-                    const double sx = x + (Fbm(seed ^ 0x5177ull, x / 11.0, y / 11.0, 3) - 0.5) * 3.0;
-                    const double sy = y + (Fbm(seed ^ 0x5178ull, x / 11.0, y / 11.0, 3) - 0.5) * 3.0;
+                    // (mapgen=10, round 653: up to four and a half, broader, so a river running diagonally over many
+                    // of the war map's pixels bends rather than running ruler-straight; none at the map's edges, where
+                    // a neighbour's map carries it on)
+                    double sx = x + (Fbm(seed ^ 0x5177ull, x / 11.0, y / 11.0, 3) - 0.5) * 3.0;
+                    double sy = y + (Fbm(seed ^ 0x5178ull, x / 11.0, y / 11.0, 3) - 0.5) * 3.0;
+                    if (q.version >= 10)
+                    {
+                        const double edge = std::clamp(std::min({ x, y, W - 1 - x, H - 1 - y }) / 16.0, 0.0, 1.0);
+                        sx = x + ((Fbm(seed ^ 0x5177ull, x / 11.0, y / 11.0, 3) - 0.5) * 3.0 + (Fbm(seed ^ 0x5179ull, x / 24.0, y / 24.0, 2) - 0.5) * 6.0) * edge;
+                        sy = y + ((Fbm(seed ^ 0x5178ull, x / 11.0, y / 11.0, 3) - 0.5) * 3.0 + (Fbm(seed ^ 0x517Aull, x / 24.0, y / 24.0, 2) - 0.5) * 6.0) * edge;
+                    }
                     // how far outside the nearest river's water (0 or less: in it)
                     double out = 1e9;
                     for (uint32_t r : here)
@@ -834,7 +853,9 @@ namespace wow::procmap
                         {
                             if ((!dx && !dy) || dx * gx + dy * gy < 0) continue;
                             const int ax = x + dx, ay = y + dy;
-                            const double score = e[V(ax, ay)] * 3.0 - (dx * gx + dy * gy) * 0.06 + Smooth(rz, ax / 9.0, ay / 9.0) * 0.12;
+                            // (mapgen=10: the meander stronger, as the smoother land gives it fewer bends to follow)
+                            const double score = e[V(ax, ay)] * 3.0 - (dx * gx + dy * gy) * 0.06 +
+                                                 (q.version >= 10 ? Smooth(rz, ax / 7.0, ay / 7.0) * 0.3 : Smooth(rz, ax / 9.0, ay / 9.0) * 0.12);
                             if (score < bestScore) { bestScore = score; nx = ax; ny = ay; }
                         }
                     x = nx;
@@ -1912,6 +1933,72 @@ namespace wow::procmap
                 }
             }
 
+        if (q.version >= 10)
+        {
+            // (mapgen=10, round 653) the classes tidied as the originals' are: their rock in outcrops (a median of 11
+            // cells), their fields in a few large farmlands (a median of about 1,000), brown and meadow in few pieces;
+            // mapgen 9's had specks of rock four cells across, fields in pieces of 90 and a scatter of brown. Each
+            // piece smaller than its class's least becomes the land round it (the commonest of its neighbours), and a
+            // hole of grass inside farmland smaller than that becomes fields; water, roads, shores and the ways in
+            // stay as they are
+            auto groupOf = [](int k) { return k == 8 || k == 9 ? 1 : k == 6 || k == 14 ? 2 : k == 7 ? 3 : k == 15 ? 4 : k == 4 || k == 5 ? 5 : 0; };
+            const int least[6] = { 0, 8, 150, 16, 16, 0 };
+            std::vector<int> label(size_t(CW) * size_t(CH), -1), cells;
+            int next = 0;
+            for (int pass = 0; pass < 2; pass++)          // the pieces, then the holes they leave filled
+                for (size_t start = 0; start < label.size(); start++)
+                {
+                    if (pass == 1 && start == 0) std::fill(label.begin(), label.end(), -1);
+                    const int g0 = groupOf(L.atm[start] & 15);
+                    if (!g0 || label[start] >= 0) continue;
+                    cells.assign(1, int(start));
+                    label[start] = next;
+                    int count[16] = {};
+                    bool onlyFarm = true, fixed = false;
+                    for (size_t h = 0; h < cells.size(); h++)
+                    {
+                        const int x = cells[h] % CW, y = cells[h] / CW;
+                        if (keepV[V(x, y)] || settleC[C(x, y)]) fixed = true;
+                        for (const auto& [dx, dy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                        {
+                            const int ax = x + dx, ay = y + dy;
+                            if (ax < 0 || ay < 0 || ax >= CW || ay >= CH) { onlyFarm = false; continue; }
+                            const size_t j = C(ax, ay);
+                            const int kj = L.atm[j] & 15;
+                            if (groupOf(kj) == g0) { if (label[j] < 0) { label[j] = next; cells.push_back(int(j)); } continue; }
+                            count[kj]++;
+                            if (groupOf(kj) != 2) onlyFarm = false;
+                        }
+                    }
+                    next++;
+                    int to = -1;
+                    if (pass == 0 && g0 != 5 && int(cells.size()) < least[g0])
+                    {
+                        int best = 0;
+                        for (int k : { 4, 5, 6, 14, 7, 15 })
+                            if (groupOf(k) != g0 && count[k] > best) { best = count[k]; to = k; }
+                        if (to < 0) to = 4;
+                    }
+                    else if (pass == 1 && g0 != 2 && g0 != 1 && onlyFarm && !fixed && int(cells.size()) < least[2]) to = count[14] > count[6] ? 14 : 6;
+                    if (to < 0) continue;
+                    for (int ci : cells) L.atm[size_t(ci)] = uint8_t(to | (L.atm[size_t(ci)] & 0xF0));
+                }
+            m.classCells.fill(0);
+            for (size_t i = 0; i < L.atm.size(); i++) m.classCells[L.atm[i] & 15]++;
+            if (!fieldTone.empty())
+                for (int y = 0; y < CH; y++)
+                    for (int x = 0; x < CW; x++)
+                    {
+                        const int k = L.atm[C(x, y)] & 15;
+                        uint8_t t = 0;
+                        if (k == 6 || k == 14)
+                        {
+                            const int row = y / bh, bx = (x + (int(Mix(seed ^ uint64_t(row)) % uint64_t(bw)))) / bw;
+                            t = uint8_t(1 + (Mix(seed ^ 0xB10Cull ^ (uint64_t(uint32_t(row)) << 32) ^ uint32_t(bx)) >> 40) % 251);
+                        }
+                        fieldTone[C(x, y)] = t;
+                    }
+        }
         stage("classes");
         // ---- phase 10: the woods (tree circles, as the originals') ----
         {
