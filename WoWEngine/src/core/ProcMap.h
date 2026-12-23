@@ -28,10 +28,12 @@ namespace wow::procmap
 {
     // the version of the generator's rules (the seed line's mapgen=): a change that makes another map from the same
     // line raises it, and a line keeps the number it was played with (docs/PROCEDURAL-MAPS.md phase 15)
-    constexpr int Version = 8;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
+    constexpr int Version = 9;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
                                    // round 643: 4, the build sites clear of roads, the woods as dense as the originals';
                                    // round 644: 5, the earth's own rivers where the war map has them;
-                                   // round 645: 6, the earth's towns and roads; round 646: 7, the earth's land cover; round 647: 8, the earth's railways)
+                                   // round 645: 6, the earth's towns and roads; round 646: 7, the earth's land cover; round 647: 8, the earth's railways;
+                                   // round 652: 9, fields each in a colour of its own and larger, the land cover in broader
+                                   // patches, crags raised where the earth is rock, headlands ragged, necks that wander)
 
     // a ground class's look: up to 16 texels and each one's share in 65,536ths (the commonest first; the shares add
     // up to 65,536 when count isn't 0)
@@ -56,7 +58,10 @@ namespace wow::procmap
     Looks Completed(const Looks& looks);
 
     // the painter for a land: its ground classes (land.atm's low nibble) painted with `looks`
-    landmaker::Painter PainterFor(const landmaker::Land& land, const Looks& looks, uint64_t seed);
+    // (round 652, mapgen=9) `tone`, one byte a cell (empty: none): a field's (classes 6 and 14) own colour, 1-255, so each
+    // field is painted mostly in one of its look's texels (picked by their shares) as the originals' fields are, not
+    // in the whole mix; 0 the mix as before
+    landmaker::Painter PainterFor(const landmaker::Land& land, const Looks& looks, uint64_t seed, std::span<const uint8_t> tone = {});
 
     // (phase 3) a sector's frame on its earth: the war map's pixels a battle map covers (its sector's own pixels and
     // a margin round them, widened to the battle map's shape and centred), each pixel's land (1) or sea (0) and its

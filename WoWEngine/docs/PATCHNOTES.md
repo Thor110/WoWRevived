@@ -8,6 +8,28 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-652 (round 652, v0.3.5 update 652)
+
+Procedural battle maps made to look more like the originals before they become the default (the owner: "Improve maps
+first"). A new generator, `mapgen=9`, for new seed lines; a line with `mapgen=8` or earlier makes the same map as
+before.
+
+- **Fields**: larger (14-22 by 10-16 cells), each mostly one colour of its own, so they read as a patchwork of
+  fields as on the originals rather than a speckle; the ground's look is picked among the originals that have one
+  for fields.
+- **Broader patches**: the light and dark grass, meadow, brown and heath in patches about two and a half times as
+  broad, and the war map's land cover followed as the commonest kind round each cell, so the ground isn't mottled
+  (neighbouring cells change kind 7-13 times in 100, the originals 2-10, before 15-20).
+- **Crags**: where the war map shows rock, the land rises in ridges up to 80 high, as the originals' rock stands on
+  steep ridges, instead of rock painted on flat ground.
+- **Necks to the ways in from the sea**: they wind, wider and narrower along their way, and the headland at the end
+  is ragged, not a straight causeway with a round pad.
+- Measured: five earths x 30 sectors, every measure but the build sites within the 30 originals' range; the map's
+  coast 27-34 war map pixels from the war map's (27-59 before); the arena over 36 seeds: 14 battles decided against 17 on the originals (as in round 651), the same result on 25 seeds (29 before) and the same side ahead on 33 (34).
+- A pack for WoW.exe from the same line is smaller (MAPS.WoW 119 MB from 146 MB): the fields' colours share their
+  patches.
+- Underneath: `procmap::PainterFor` takes a field colour per cell; a test.
+
 ## WoWEngine-update-651 (round 651, v0.3.5 update 651)
 
 Phase 16 prepared: procedural battle maps measured for making them the default (the owner: "Prepare phase 16").

@@ -1765,9 +1765,10 @@ TEST("procmap: every generator's maps the same bits everywhere; the measures (ro
         CHECK(v[wow::procmap::MWater] > 0.0);
     }
     // (5-8, rounds 644-647: the same as 4 with no earth under it, their rivers, towns and roads, land cover and railways
-    // being the earth's)
+    // being the earth's; 9, round 652: broader grasses, larger fields, a look with fields, ragged headlands)
     const std::vector<uint64_t> pinned = { 0x68d20588c64cdcc3ull, 0x0432c64364e181a4ull, 0xcc8c0f1283566fc9ull, 0x179591a520dbf53bull,
-                                           0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull };
+                                           0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull,
+                                           0x57f8ec354ea4beeeull };
     CHECK_EQ(got.size(), pinned.size());
     for (size_t i = 0; i < got.size() && i < pinned.size(); i++) CHECK_EQ(got[i], pinned[i]);
     // a measure by hand: a 3 x 3 land, a cell of water, a tree and a building on the dry
@@ -1927,6 +1928,72 @@ TEST("procmap: the earth's land cover carried onto the battle map (round 646)")
     wow::procmap::Request six = request(6), bare = request(6);
     bare.frame.cover.clear();
     CHECK(wow::procmap::Make(six).atm == wow::procmap::Make(bare).atm);
+}
+
+// (round 652, mapgen=9, the owner: "Improve maps first") the same earth as round 646's: the crags stand up where the
+// earth has rock, the ground changes class between neighbours less often (broader patches), and the fields and the
+// crags stay where the earth puts them; mapgen=8's maps the same as before
+TEST("procmap: crags raised on rock, broader patches (mapgen=9, round 652)")
+{
+    const int w = 40, h = 40;
+    std::vector<uint8_t> labels(size_t(w) * size_t(h), 3), relief(labels.size(), 90), cover(labels.size(), 0);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            const size_t i = size_t(y) * size_t(w) + size_t(x);
+            if (x >= 34) { labels[i] = 0; continue; }
+            cover[i] = x < 12 ? 2 : x < 22 ? 4 : 5;
+        }
+    wow::procmap::Frame f = wow::procmap::FrameOf(labels, relief, w, h, 3, 1.0, 1.0);
+    wow::procmap::AddCover(f, cover, w, h);
+    auto make = [&](int version) {
+        wow::procmap::Request q;
+        q.seed = 0x5EED652;
+        q.width = 97;
+        q.height = 97;
+        q.coastal = true;
+        q.version = version;
+        q.frame = f;
+        return wow::procmap::Make(q);
+    };
+    const wow::procmap::Made eight = make(8), nine = make(9);
+    auto pxOf = [&](double cx) { return f.x0 + (cx + 0.5) / 96.0 * f.width; };
+    // the rock band's mean height (its land vertices), the fields band's share of fields, and how often two neighbouring
+    // land cells (not water, road or rock) differ in class
+    auto measure = [&](const wow::procmap::Made& m, double& rockHeight, double& fields, double& changes) {
+        double hs = 0;
+        int hn = 0;
+        for (int y = 0; y < 97; y++)
+            for (int x = 0; x < 97; x++)
+            {
+                const double px = pxOf(x - 0.5);
+                if (px >= 14 && px < 19 && m.land.heights[size_t(y) * 97 + size_t(x)] > 0) { hs += m.land.heights[size_t(y) * 97 + size_t(x)]; hn++; }
+            }
+        rockHeight = hs / std::max(1, hn);
+        int fc = 0, fn = 0, diff = 0, pairs = 0;
+        auto plain = [](int k) { return k >= 4 && k != 8 && k != 9 && k != 10 && k != 12 && k != 13; };
+        for (int y = 0; y < 96; y++)
+            for (int x = 0; x < 96; x++)
+            {
+                const int k = m.atm[size_t(y) * 96 + size_t(x)] & 15;
+                if (pxOf(x) < 11 && k > 3) { fn++; fc += k == 6 || k == 14; }
+                if (x + 1 < 96 && plain(k))
+                {
+                    const int r = m.atm[size_t(y) * 96 + size_t(x) + 1] & 15;
+                    if (plain(r)) { pairs++; diff += r != k; }
+                }
+            }
+        fields = double(fc) / std::max(1, fn);
+        changes = double(diff) / std::max(1, pairs);
+    };
+    double h8, f8, c8, h9, f9, c9;
+    measure(eight, h8, f8, c8);
+    measure(nine, h9, f9, c9);
+    CHECK(h9 > h8 + 10.0);          // the crags stand up
+    CHECK(f9 > 0.5);                // fields where the earth has fields
+    CHECK(c9 < c8);                 // broader patches
+    CHECK(nine.classCells[8] + nine.classCells[9] > 0);
+    CHECK(make(9).atm == nine.atm); // the same each time
 }
 
 // (round 651, phase 16's gates) the match measure: a map made matching its frame agrees with it, the same map against

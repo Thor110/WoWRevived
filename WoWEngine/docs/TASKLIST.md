@@ -325,6 +325,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   on four cores; each map's making timed in the log. Phase 14 done. Next: 16 (the owner's).
   Round 651 (the owner: "Prepare phase 16"): the gates measured (survey on five earths, the match measure, the arena,
   a gallery); the default not switched. Next: the owner's eye and the switch.
+  Round 652 (the owner: "Improve maps first"): `mapgen=9`, fields in blocks of their own colour, broader patches,
+  crags on the earth's rock, winding necks with ragged ends; gates measured again. Next: the owner's eye and the switch.
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.

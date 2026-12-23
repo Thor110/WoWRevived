@@ -6,7 +6,10 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <climits>
+#include <functional>
 #include <map>
+#include <queue>
 
 namespace wow::procmap
 {
@@ -122,7 +125,7 @@ namespace wow::procmap
         return l;
     }
 
-    landmaker::Painter PainterFor(const landmaker::Land& land, const Looks& looksIn, uint64_t seed)
+    landmaker::Painter PainterFor(const landmaker::Land& land, const Looks& looksIn, uint64_t seed, std::span<const uint8_t> toneIn)
     {
         const int cw = land.width - 1, ch = land.height - 1;
         const Looks looks = Completed(looksIn);
@@ -158,6 +161,16 @@ namespace wow::procmap
             }
             return l.texel[0];
         };
+        // (round 652, mapgen=9) a field's own colour: its look's texel picked by the shares for the field's tone, three
+        // pixels in four of it, the rest the mix
+        std::vector<uint8_t> tone;
+        if (toneIn.size() == cls.size()) tone.assign(toneIn.begin(), toneIn.end());
+        auto mainOf = [pick, seed](int k, int t) -> uint8_t { return pick(k, Mix(seed ^ 0x70E6ull ^ (uint64_t(k) << 16) ^ uint64_t(t))); };
+        auto toned = [pick, mainOf](int k, int t, uint64_t z) -> uint8_t {
+            if (t <= 0 || (k != 6 && k != 14)) return pick(k, z);
+            if (Unit(Mix(z ^ 0x70E5ull)) < 0.25) return pick(k, z);
+            return mainOf(k, t);
+        };
         // the classes whose edges are drawn sharp (water, rock, the impassable, roads, rails, shores): two of the
         // grasses or fields meet in a wide speckled band, the rest in a narrow one
         auto sharp = [](int k) { return (k >= 1 && k <= 3) || (k >= 8 && k <= 13); };
@@ -170,6 +183,12 @@ namespace wow::procmap
             if (plain[ci])
             {
                 const uint64_t variant = Mix(seed ^ (uint64_t(ci) * 0x51ED27ull)) & 3;
+                // (a field's: its patches keyed by its colour, not its tone, so fields of one colour share them)
+                if (!tone.empty() && tone[ci] && (cls[ci] == 6 || cls[ci] == 14))
+                {
+                    const uint64_t key = Mix(seed ^ (uint64_t(cls[ci]) << 40) ^ (variant << 32) ^ (uint64_t(mainOf(cls[ci], tone[ci])) << 48) ^ (uint64_t(qu) << 8) ^ uint64_t(qv));
+                    return Unit(Mix(key ^ 0x70E5ull)) < 0.25 ? pick(cls[ci], key) : mainOf(cls[ci], tone[ci]);
+                }
                 return pick(cls[ci], Mix(seed ^ (uint64_t(cls[ci]) << 40) ^ (variant << 32) ^ (uint64_t(qu) << 8) ^ uint64_t(qv)));
             }
             // near a border: how far the place is shaken by what meets there
@@ -209,6 +228,20 @@ namespace wow::procmap
                     if (sum > otherW) { otherW = sum; other = ks[a]; }
                 }
                 if (other >= 0) best = other;
+            }
+            if (!tone.empty())
+            {
+                // the tone of the nearest of the four cells of the class drawn
+                int t = 0;
+                double tw = -1;
+                const int cs[4][2] = { { c0, r0 }, { c0 + 1, r0 }, { c0, r0 + 1 }, { c0 + 1, r0 + 1 } };
+                for (int a = 0; a < 4; a++)
+                    if (ks[a] == best && ws[a] > tw)
+                    {
+                        tw = ws[a];
+                        t = tone[size_t(std::clamp(cs[a][1], 0, ch - 1)) * size_t(cw) + size_t(std::clamp(cs[a][0], 0, cw - 1))];
+                    }
+                if (t) return toned(best, t, Mix(z ^ 0x7E1ull));
             }
             return pick(best, Mix(z ^ 0x7E1ull));
         };
@@ -585,9 +618,11 @@ namespace wow::procmap
                     // lakes in the lowest hollows
                     if (hills < 0.24) wet = std::min(wet, 0.5 + (hills - 0.24) * 8.0 + 0.1);
                 }
+                // (mapgen=9) its edge ragged, 13-24 vertices out, not a round pad
+                const double ragHead = q.version >= 9 ? 0.75 + Fbm(seed ^ 0x4EADull, x / 7.0, y / 7.0, 3) * 0.6 : 1.0;
                 for (const auto& [kx, ky] : keepAt)
                 {
-                    const double dk = std::hypot(double(x - kx), double(y - ky));
+                    const double dk = std::hypot(double(x - kx), double(y - ky)) * ragHead;
                     if (dk < 18) wet = std::max(wet, 0.5 + (18 - dk) * 0.08);
                 }
                 e[V(x, y)] = h0;
@@ -600,6 +635,47 @@ namespace wow::procmap
         L.heights.assign(e.size(), 0);
         for (size_t i = 0; i < e.size(); i++)
             if (landness[i] > 0.5) L.heights[i] = uint8_t(std::clamp(4.0 + (e[i] - lo) / (hi - lo) * 140.0 * std::min(1.0, (landness[i] - 0.5) * 6.0 + 0.15), 3.0, 255.0));
+        // (mapgen=9, round 652) crags: where the earth's cover is rock, ridges raised up to 80 above the land (the
+        // originals' rock stands on a few tall, steep ridges; the cover's rock had been painted flat), the cover's rock
+        // blurred over ten vertices so a ridge rises from its foot rather than from a pixel's edge
+        if (q.version >= 9 && matched && q.frame.cover.size() == size_t(q.frame.width) * size_t(q.frame.height))
+        {
+            const Frame& f = q.frame;
+            std::vector<double> rk(e.size(), 0.0), tmp(e.size(), 0.0);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    const int px = std::clamp(int(double(x) / (W - 1) * f.width), 0, f.width - 1), py = std::clamp(int(double(y) / (H - 1) * f.height), 0, f.height - 1);
+                    rk[V(x, y)] = f.cover[size_t(py) * size_t(f.width) + size_t(px)] == 4 ? 1.0 : 0.0;     // (warmap::CoverKind rock)
+                }
+            constexpr int R = 5;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        double s = 0;
+                        for (int d = -R; d <= R; d++) s += rk[V(std::clamp(x + d, 0, W - 1), y)];
+                        tmp[V(x, y)] = s / (2 * R + 1);
+                    }
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        double s = 0;
+                        for (int d = -R; d <= R; d++) s += tmp[V(x, std::clamp(y + d, 0, H - 1))];
+                        rk[V(x, y)] = s / (2 * R + 1);
+                    }
+            }
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    const size_t i = V(x, y);
+                    if (!L.heights[i] || rk[i] <= 0.0) continue;
+                    const double ridge = 1.0 - std::abs(2.0 * Fbm(seed ^ 0xC4A6ull, x / 13.0, y / 13.0, 4) - 1.0);
+                    const double lift = std::min(1.0, rk[i] * 1.6) * (0.35 + 0.65 * ridge * ridge) * 80.0;
+                    L.heights[i] = uint8_t(std::clamp(L.heights[i] + lift, 3.0, 240.0));
+                }
+        }
 
         std::vector<uint8_t> riverV(e.size(), 0), keepV(e.size(), 0), boatV(e.size(), 0), roadC(size_t(CW) * size_t(CH), 0);
         // ---- phase 5: the boats' ways in, sea joined to the edge ----
@@ -804,6 +880,31 @@ namespace wow::procmap
                 std::vector<int> from(nv, -2);
                 queue.clear();
                 for (size_t i = 0; i < nv; i++) if (piece[i] == mainPiece) { from[i] = -1; queue.push_back(i); }
+                if (q.version >= 9)
+                {
+                    // (mapgen=9, round 652) the cheapest way rather than the shortest, each vertex costing 10-40 by a
+                    // noise, so a neck wanders as a spit of land does instead of running ruler-straight
+                    std::vector<int> cost(nv, INT32_MAX);
+                    using Item = std::pair<int, size_t>;
+                    std::priority_queue<Item, std::vector<Item>, std::greater<Item>> open;
+                    for (size_t i : queue) { cost[i] = 0; open.push({ 0, i }); }
+                    while (!open.empty())
+                    {
+                        const auto [c0, i] = open.top();
+                        open.pop();
+                        if (c0 != cost[i]) continue;
+                        const int x = int(i % size_t(W)), y = int(i / size_t(W));
+                        for (const auto& [dx, dy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                        {
+                            const int ax = x + dx, ay = y + dy;
+                            if (ax < 0 || ay < 0 || ax >= W || ay >= H) continue;
+                            const size_t j = V(ax, ay);
+                            const int step = 10 + int(Fbm(seed ^ 0x7EC4ull, ax / 10.0, ay / 10.0, 3) * 30.0);
+                            if (c0 + step < cost[j]) { cost[j] = c0 + step; from[j] = int(i); open.push({ cost[j], j }); }
+                        }
+                    }
+                    queue.clear();      // (the breadth-first way below then has nothing to do)
+                }
                 for (size_t k = 0; k < queue.size(); k++)
                 {
                     const int x = int(queue[k] % size_t(W)), y = int(queue[k] / size_t(W));
@@ -828,9 +929,10 @@ namespace wow::procmap
                     for (int i = int(V(vx, vy)); i >= 0; i = from[size_t(i)]) path.push_back(size_t(i));
                     if (path.size() < 2) continue;
                     const double h0 = L.heights[path.front()], h1 = std::max<double>(4, L.heights[path.back()]);
-                    constexpr int Half = 4;
                     for (size_t s1 = 0; s1 < path.size(); s1++)
                     {
+                        // (mapgen=9) 3-6 vertices each side along it, not 4 throughout
+                        const int Half = q.version >= 9 ? 3 + int(Smooth(seed ^ 0x4A1Full ^ uint64_t(m.necks), double(s1) / 14.0, 0.5) * 4.0) : 4;
                         const int x = int(path[s1] % size_t(W)), y = int(path[s1] / size_t(W));
                         const double t = double(s1) / double(path.size() - 1), level = std::max(4.0, h0 * (1 - t) + h1 * t);
                         for (int yy = std::max(0, y - Half); yy <= std::min(H - 1, y + Half); yy++)
@@ -1686,13 +1788,17 @@ namespace wow::procmap
             }
         }
         // fields: the land cut into blocks of 8-14 cells, rows of them shifted, some ploughed or heath
-        const int bw = 9 + int(Mix(seed ^ 0xF1Eull) % 6), bh = 7 + int(Mix(seed ^ 0xF1Full) % 5);
+        // (mapgen=9) larger, 14-22 by 10-16, as the originals' fields
+        const int bw = q.version >= 9 ? 14 + int(Mix(seed ^ 0xF1Eull) % 9) : 9 + int(Mix(seed ^ 0xF1Eull) % 6);
+        const int bh = q.version >= 9 ? 10 + int(Mix(seed ^ 0xF1Full) % 7) : 7 + int(Mix(seed ^ 0xF1Full) % 5);
+        std::vector<uint8_t> fieldTone;     // (mapgen=9) each field's colour, for the painter
+        if (q.version >= 9) fieldTone.assign(size_t(CW) * size_t(CH), 0);
         auto riverCell = [&](int x, int y) { return riverV[V(x, y)] || riverV[V(x + 1, y)] || riverV[V(x, y + 1)] || riverV[V(x + 1, y + 1)]; };
         // (mapgen=7, round 646, phase 2) matching the war map: the earth's land cover under each cell (warmap::LandCover,
         // the frame's pixel), the edges between kinds warped by a noise of up to most of a pixel, so they meet in curves
         // rather than in the war map's squares; -1 none (the cover of the rules alone)
         const bool earthCover = q.version >= 7 && matched && q.frame.cover.size() == size_t(q.frame.width) * size_t(q.frame.height);
-        auto coverAt = [&](int x, int y) -> int {
+        auto coverRaw = [&](int x, int y) -> int {
             if (!earthCover) return -1;
             const Frame& f = q.frame;
             const double wx = (Fbm(seed ^ 0xC0E1ull, x / 9.0, y / 9.0, 2) - 0.5) * 1.8, wy = (Fbm(seed ^ 0xC0E2ull, x / 9.0, y / 9.0, 2) - 0.5) * 1.8;
@@ -1701,7 +1807,33 @@ namespace wow::procmap
             const int c = f.cover[size_t(py) * size_t(f.width) + size_t(px)];
             return c == 0 ? 1 : c;      // (the earth's sea where the battle map has land: grass)
         };
+        // (mapgen=9) the cover in broader patches: each cell the kind most cells within two of it have (a war map pixel
+        // is about half a cell, so the raw cover changed kind every cell or two and the ground came out mottled)
+        std::vector<int8_t> coverSmooth;
+        if (q.version >= 9 && earthCover)
+        {
+            std::vector<int8_t> raw(size_t(CW) * size_t(CH));
+            for (int y = 0; y < CH; y++)
+                for (int x = 0; x < CW; x++) raw[C(x, y)] = int8_t(coverRaw(x, y));
+            coverSmooth.assign(raw.size(), 1);
+            for (int y = 0; y < CH; y++)
+                for (int x = 0; x < CW; x++)
+                {
+                    int count[8] = {};
+                    for (int dy = -2; dy <= 2; dy++)
+                        for (int dx = -2; dx <= 2; dx++)
+                            count[std::clamp<int>(raw[C(std::clamp(x + dx, 0, CW - 1), std::clamp(y + dy, 0, CH - 1))], 0, 7)]++;
+                    int best = raw[C(x, y)];
+                    for (int k = 0; k < 8; k++)
+                        if (count[k] > count[std::clamp(best, 0, 7)]) best = k;
+                    coverSmooth[C(x, y)] = int8_t(best);
+                }
+        }
+        auto coverAt = [&](int x, int y) -> int { return coverSmooth.empty() ? coverRaw(x, y) : coverSmooth[C(x, y)]; };
         enum { CGrass = 1, CFields, CHeath, CRock, CWoods, CMeadow };     // (warmap::CoverKind's)
+        // (mapgen=9) the grasses' light and dark, the meadow and the brown in patches 2.5 times as broad: the originals'
+        // land changes class between neighbouring cells 2-10 times in 100, mapgen 8's 15-20
+        const double broad = q.version >= 9 ? 2.5 : 1.0;
         for (int y = 0; y < CH; y++)
             for (int x = 0; x < CW; x++)
             {
@@ -1734,7 +1866,7 @@ namespace wow::procmap
                     else if (byWater) k = byRiver ? 13 : 12;
                     else if (settleC[C(x, y)] == 1)               // (a building's ground: grass)
                     {
-                        const double g = Smooth(seed ^ 0x6A55ull, x / 16.0, y / 16.0);
+                        const double g = Smooth(seed ^ 0x6A55ull, x / (16.0 * broad), y / (16.0 * broad));
                         k = g < 0.6 ? 4 : 5;
                     }
                     else if (const int cv = coverAt(x, y); cv >= 0)
@@ -1742,19 +1874,20 @@ namespace wow::procmap
                         // (mapgen=7) by the earth's cover: crags and sheer rock where it's rock (and on the steepest
                         // anywhere), fields in blocks where it's fields (one block in ten left as pasture), heath (ploughland 14, brown 7) where it's heath,
                         // meadow by the water where it's meadow; the woods follow it in phase 10
-                        const double g = Smooth(seed ^ 0x6A55ull, x / 16.0, y / 16.0), mead = Smooth(seed ^ 0x3EADull, x / 10.0, y / 10.0);
+                        const double g = Smooth(seed ^ 0x6A55ull, x / (16.0 * broad), y / (16.0 * broad)), mead = Smooth(seed ^ 0x3EADull, x / (10.0 * broad), y / (10.0 * broad));
                         if (!keep && cv == CRock && top > 60 && rock > 0.60) k = 8;
                         else if (!keep && (slope >= 6 || (cv == CRock && rock > 0.42) || (top > 100 && rock > 0.78))) k = 9;
                         else if (!town && cv == CFields && Unit(block) < 0.9 && slope <= 6) k = (block >> 20) % 3 == 0 ? 14 : 6;
                         else if (!town && cv == CHeath)
                         {
-                            const double hz = Smooth(seed ^ 0x4EA7ull, x / 7.0, y / 7.0);
+                            const double hs = q.version >= 9 ? 13.0 : 7.0;     // (mapgen=9: broader)
+                            const double hz = Smooth(seed ^ 0x4EA7ull, x / hs, y / hs);
                             k = hz > 0.58 ? 14 : hz > 0.36 ? 7 : 5;
                         }
                         else if (cv == CMeadow) k = mead > 0.3 ? 15 : 4;
                         else
                         {
-                            const double brown = Smooth(seed ^ 0xB40Bull, x / 6.0, y / 6.0);
+                            const double brown = Smooth(seed ^ 0xB40Bull, x / (6.0 * broad), y / (6.0 * broad));
                             k = brown > 0.93 && !town ? 7 : mead > 0.86 ? 15 : g < 0.6 ? 4 : 5;
                         }
                     }
@@ -1764,13 +1897,19 @@ namespace wow::procmap
                         k = (block >> 20) % 3 == 0 ? 14 : 6;
                     else
                     {
-                        const double g = Smooth(seed ^ 0x6A55ull, x / 16.0, y / 16.0), mead = Smooth(seed ^ 0x3EADull, x / 10.0, y / 10.0);
-                        const double brown = Smooth(seed ^ 0xB40Bull, x / 6.0, y / 6.0);
+                        const double g = Smooth(seed ^ 0x6A55ull, x / (16.0 * broad), y / (16.0 * broad)), mead = Smooth(seed ^ 0x3EADull, x / (10.0 * broad), y / (10.0 * broad));
+                        const double brown = Smooth(seed ^ 0xB40Bull, x / (6.0 * broad), y / (6.0 * broad));
                         k = brown > 0.93 && !town ? 7 : mead > 0.86 ? 15 : g < 0.6 ? 4 : 5;
                     }
                 }
                 L.atm[C(x, y)] = uint8_t(k | (k >= 1 && k <= 3 ? 0 : slope << 4));
                 m.classCells[k]++;
+                if (!fieldTone.empty() && (k == 6 || k == 14))
+                {
+                    const int row = y / bh, bx = (x + (int(Mix(seed ^ uint64_t(row)) % uint64_t(bw)))) / bw;
+                    const uint64_t block = Mix(seed ^ 0xB10Cull ^ (uint64_t(uint32_t(row)) << 32) ^ uint32_t(bx));
+                    fieldTone[C(x, y)] = uint8_t(1 + (block >> 40) % 251);
+                }
             }
 
         stage("classes");
@@ -1832,9 +1971,17 @@ namespace wow::procmap
         // ---- phase 9: painted with an original map's looks ----
         const std::span<const Looks> all = OriginalLooks();
         m.looksIndex = q.looksIndex >= 0 && size_t(q.looksIndex) < all.size() ? q.looksIndex : all.empty() ? 0 : int(Mix(seed ^ 0x100Cull) % all.size());
+        if (q.version >= 9 && !(q.looksIndex >= 0 && size_t(q.looksIndex) < all.size()))
+        {
+            // (mapgen=9) one of the originals with a look for fields: on the others the fields fell back to the grasses'
+            // colours and couldn't be told from them
+            std::vector<int> withFields;
+            for (size_t i = 0; i < all.size(); i++) if (all[i][6].count) withFields.push_back(int(i));
+            if (!withFields.empty()) m.looksIndex = withFields[size_t(Mix(seed ^ 0x100Cull) % withFields.size())];
+        }
         if (!all.empty())
         {
-            const landmaker::Painter paint = PainterFor(L, all[size_t(m.looksIndex)], seed);
+            const landmaker::Painter paint = PainterFor(L, all[size_t(m.looksIndex)], seed, fieldTone);
             m.cls = landmaker::WriteClsPainted(L, paint);
         }
         m.atm = L.atm;

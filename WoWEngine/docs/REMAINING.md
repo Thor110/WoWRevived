@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 652): procedural maps nearer the originals (`mapgen=9`); the switch is the owner's
+
+(Round 652, the owner: "Improve maps first".) Fields in large blocks of their own colour, broader patches of grass,
+crags standing on the earth's rock, winding necks with ragged ends; versions 1-8 unchanged. The gates measured again
+(the survey in range, the match's coast closer, the arena over 36 seeds: 14 battles decided against 17 on the originals (as in round 651), the same result on 25 seeds (29 before) and the same side ahead on 33 (34)). Left: the owner's eye on the new gallery and the switch to
+`lands=5 landmatch=1` (and whether `shape=1` earths keep Remixed).
+
 ## Now (round 651): phase 16 prepared; the switch is the owner's
 
 (Round 651, the owner: "Prepare phase 16".) The gates measured: the survey on five earths (every measure but the

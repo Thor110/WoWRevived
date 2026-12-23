@@ -5,6 +5,30 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 652
+
+- **The owner: "Improve maps first"** (asked whether to switch the default to procedural maps now or first improve
+  the fields, crags and sea causeways the round 651 gallery showed). Settled:
+  - the improvements are a new generator, `mapgen=9`, the new lines' default; lines with `mapgen=1`-`8` make the same
+    maps byte for byte as before (the pinned hashes unchanged, version 9's added);
+  - what was wrong, measured: the battle map's cover changed kind every cell or two (a war map pixel is about half a
+    cell), so the ground came out mottled; the originals' land changes class between neighbouring cells 2-10 times
+    in 100, mapgen 8's 15-20; each original field is mostly one texel where the made fields painted the whole mix;
+    the rock was painted flat where the originals' stands on steep ridges (the shares were already alike, 3.1% and
+    3.6%); the necks to sea-side ways in were the shortest way, ruler-straight and 9 vertices wide throughout, ending
+    in a perfect circle;
+  - the fields: each field (blocks 14-22 x 10-16 cells, from 9-14 x 7-11) gets its own colour, three pixels in four
+    one texel of its look, the rest the look's mix; fields of one colour share their patches, so the CLS's patch
+    count goes down (LAND01 7.9 MB from 11.8 MB), and the looks are picked among the originals that have a fields
+    look (on the others the fields fell back to the grasses' colours);
+  - the patches: the earth's cover taken as the commonest kind within two cells; the grasses, meadow and brown in
+    patches 2.5 times as broad, the heath about twice; neighbouring cells now change class 7-13 times in 100;
+  - the crags: where the earth's cover is rock, ridges raised up to 80 (blurred over ten vertices so they rise from
+    a foot); the slope measure 2.1 from 1.9 (the originals 1.9, within their range);
+  - the causeways: the neck is the cheapest way through a noise of costs, so it wanders, 7-13 vertices wide along
+    it, and the headland round a way in is ragged (13-24 vertices out) rather than round;
+  - the default stays as it was (`lands=4`): the switch is still the owner's, asked again with the new gallery.
+
 ## Round 651
 
 - **The owner: "Prepare phase 16"** (making procedural maps the default). Settled:
